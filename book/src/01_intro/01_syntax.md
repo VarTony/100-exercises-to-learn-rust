@@ -1,51 +1,49 @@
-# Syntax
+# Синтаксис
 
 <div class="warning">
 
-Don't jump ahead!\
-Complete the exercise for the previous section before you start this one.\
-It's located in `exercises/01_intro/00_welcome`, in the [course GitHub's repository](https://github.com/mainmatter/100-exercises-to-learn-rust).\
-Use [`wr`](00_welcome.md#wr-the-workshop-runner) to start the course and verify your solutions.
+Не спеши!\
+Сначала выполни упражнение из предыдущего раздела, прежде чем переходить к этому.\
+Оно находится в `exercises/01_intro/00_welcome` в [репозитории курса на GitHub](https://github.com/mainmatter/100-exercises-to-learn-rust).\
+Используй [`wr`](00_welcome.md#wr-the-workshop-runner), чтобы запустить курс и проверить свои решения.
 
 </div>
 
-The previous task doesn't even qualify as an exercise, but it already exposed you to quite a bit of Rust **syntax**.
-We won't cover every single detail of Rust's syntax used in the previous exercise.
-Instead, we'll cover _just enough_ to keep going without getting stuck in the details.\
-One step at a time!
+Предыдущее задание даже не считается полноценным упражнением, но уже познакомило тебя с частью **синтаксиса** Rust.  
+Мы не будем покрывать все детали синтаксиса, использованные там.  
+Вместо этого разберём ровно столько, чтобы можно было продолжать, не застревая в мелочах.  
+По шагу за раз!
 
-## Comments
+## Комментарии
 
-You can use `//` for single-line comments:
+Для однострочных комментариев используется `//`:
 
 ```rust
-// This is a single-line comment
-// Followed by another single-line comment
+// Это однострочный комментарий
+// И ещё один однострочный комментарий
 ```
 
-## Functions
+## Функции
 
-Functions in Rust are defined using the `fn` keyword, followed by the function's name, its input parameters, and its
-return type.
-The function's body is enclosed in curly braces `{}`.
+Функции в Rust определяются с помощью ключевого слова `fn`, за которым следует имя функции, входные параметры и тип возвращаемого значения.  
+Тело функции заключается в фигурные скобки `{}`.
 
-In previous exercise, you saw the `greeting` function:
+В предыдущем упражнении ты видел функцию `greeting`:
 
 ```rust
-// `fn` <function_name> ( <input params> ) -> <return_type> { <body> }
+// `fn` <имя_функции> ( <входные параметры> ) -> <тип_возврата> { <тело> }
 fn greeting() -> &'static str {
-    // TODO: fix me 👇
+    // TODO: исправь меня 👇
     "I'm ready to __!"
 }
 ```
 
-`greeting` has no input parameters and returns a reference to a string slice (`&'static str`).
+`greeting` не имеет входных параметров и возвращает ссылку на строковый срез (`&'static str`).
 
-### Return type
+### Возвращаемый тип
 
-The return type can be omitted from the signature if the function doesn't return anything (i.e. if it returns `()`,
-Rust's unit type).
-That's what happened with the `test_welcome` function:
+Тип возвращаемого значения можно опустить в сигнатуре, если функция ничего не возвращает (т.е. возвращает `()`, единичный тип Rust).  
+Так было с функцией `test_welcome`:
 
 ```rust
 fn test_welcome() {
@@ -53,63 +51,62 @@ fn test_welcome() {
 }
 ```
 
-The above is equivalent to:
+Это эквивалентно:
 
 ```rust
-// Spelling out the unit return type explicitly
+// Явное указание типа возврата unit
 //                   👇
 fn test_welcome() -> () {
     assert_eq!(greeting(), "I'm ready to learn Rust!");
 }
 ```
 
-### Returning values
+### Возврат значений
 
-The last expression in a function is implicitly returned:
+Последнее выражение в функции неявно возвращается:
 
 ```rust
 fn greeting() -> &'static str {
-    // This is the last expression in the function
-    // Therefore its value is returned by `greeting`
+    // Это последнее выражение в функции
+    // Поэтому его значение будет возвращено из `greeting`
     "I'm ready to learn Rust!"
 }
 ```
 
-You can also use the `return` keyword to return a value early:
+Можно также использовать ключевое слово `return`, чтобы вернуть значение явно:
 
 ```rust
 fn greeting() -> &'static str {
-    // Notice the semicolon at the end of the line!
+    // Обрати внимание на точку с запятой в конце строки!
     return "I'm ready to learn Rust!";
 }
 ```
 
-It is considered idiomatic to omit the `return` keyword when possible.
+Считается идиоматичным по возможности опускать `return`.
 
-### Input parameters
+### Входные параметры
 
-Input parameters are declared inside the parentheses `()` that follow the function's name.\
-Each parameter is declared with its name, followed by a colon `:`, followed by its type.
+Входные параметры объявляются в круглых скобках `()` после имени функции.  
+Каждый параметр задаётся через имя, двоеточие `:` и его тип.
 
-For example, the `greet` function below takes a `name` parameter of type `&str` (a "string slice"):
+Например, функция `greet` принимает параметр `name` типа `&str` (строковый срез):
 
 ```rust
-// An input parameter
+// Входной параметр
 //        👇
 fn greet(name: &str) -> String {
     format!("Hello, {}!", name)
 }
 ```
 
-If there are multiple input parameters, they must be separated with commas.
+Если параметров несколько, они разделяются запятыми.
 
-### Type annotations
+### Аннотации типов
 
-Since we've been mentioned "types" a few times, let's state it clearly: Rust is a **statically typed language**.\
-Every single value in Rust has a type and that type must be known to the compiler at compile-time.
+Так как мы уже несколько раз упоминали «типы», уточним: Rust — это **статически типизированный язык**.  
+Каждое значение в Rust имеет тип, и этот тип должен быть известен компилятору во время компиляции.
 
-Types are a form of **static analysis**.\
-You can think of a type as a **tag** that the compiler attaches to every value in your program. Depending on the
-tag, the compiler can enforce different rules—e.g. you can't add a string to a number, but you can add two numbers
-together.
-If leveraged correctly, types can prevent whole classes of runtime bugs.
+Типы — это форма **статического анализа**.  
+Можно думать о типе как о **ярлыке**, который компилятор прикрепляет к каждому значению программы.  
+В зависимости от ярлыка компилятор применяет разные правила — например, нельзя сложить строку и число, но можно сложить два числа.  
+При правильном использовании типы помогают избежать целых классов ошибок во время выполнения.

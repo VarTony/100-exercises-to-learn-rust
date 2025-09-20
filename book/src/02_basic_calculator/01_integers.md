@@ -1,111 +1,105 @@
-# Types, part 1
+# Типы, часть 1
 
-In the ["Syntax" section](../01_intro/01_syntax.md) `compute`'s input parameters were of type `u32`.\
-Let's unpack what that _means_.
+В разделе ["Синтаксис"](../01_intro/01_syntax.md) входные параметры функции `compute` имели тип `u32`.  
+Разберёмся, что это _означает_.
 
-## Primitive types
+## Примитивные типы
 
-`u32` is one of Rust's **primitive types**. Primitive types are the most basic building blocks of a language.
-They're built into the language itself—i.e. they are not defined in terms of other types.
+`u32` — это один из **примитивных типов** Rust. Примитивные типы — это базовые строительные блоки языка.  
+Они встроены в сам язык, то есть не определяются через другие типы.
 
-You can combine these primitive types to create more complex types. We'll see how soon enough.
+Эти примитивные типы можно комбинировать, чтобы создавать более сложные. Совсем скоро мы это увидим.
 
-## Integers
+## Целые числа
 
-`u32`, in particular, is an **unsigned 32-bit integer**.
+`u32` в частности — это **беззнаковое 32-битное целое число**.
 
-An integer is a number that can be written without a fractional component. E.g. `1` is an integer, while `1.2` is not.
+Целое число — это число без дробной части. Например, `1` — целое, а `1.2` — нет.
 
-### Signed vs. unsigned
+### Знаковые и беззнаковые
 
-An integer can be **signed** or **unsigned**.\
-An unsigned integer can only represent non-negative numbers (i.e. `0` or greater).
-A signed integer can represent both positive and negative numbers (e.g. `-1`, `12`, etc.).
+Целое число может быть **знаковым** или **беззнаковым**.  
+Беззнаковое целое может представлять только неотрицательные числа (`0` и больше).  
+Знаковое целое может представлять как положительные, так и отрицательные числа (например, `-1`, `12` и т. д.).
 
-The `u` in `u32` stands for **unsigned**.\
-The equivalent type for signed integer is `i32`, where the `i` stands for integer (i.e. any integer, positive or
-negative).
+Буква `u` в `u32` означает **unsigned** (беззнаковое).  
+Эквивалентный тип для знакового целого — `i32`, где `i` обозначает integer (целое число, положительное или отрицательное).
 
-### Bit width
+### Разрядность (bit width)
 
-The `32` in `u32` refers to the **number of bits[^bit]** used to represent the number in memory.\
-The more bits, the larger the range of numbers that can be represented.
+Число `32` в `u32` указывает на **количество бит[^bit]**, используемых для хранения числа в памяти.  
+Чем больше бит, тем больший диапазон чисел можно представить.
 
-Rust supports multiple bit widths for integers: `8`, `16`, `32`, `64`, `128`.
+Rust поддерживает несколько разрядностей для целых чисел: `8`, `16`, `32`, `64`, `128`.
 
-With 32 bits, `u32` can represent numbers from `0` to `2^32 - 1` (a.k.a. [`u32::MAX`](https://doc.rust-lang.org/std/primitive.u32.html#associatedconstant.MAX)).\
-With the same number of bits, a signed integer (`i32`) can represent numbers from `-2^31` to `2^31 - 1`
-(i.e. from [`i32::MIN`](https://doc.rust-lang.org/std/primitive.i32.html#associatedconstant.MIN)
-to [`i32::MAX`](https://doc.rust-lang.org/std/primitive.i32.html#associatedconstant.MAX)).\
-The maximum value for `i32` is smaller than the maximum value for `u32` because one bit is used to represent
-the sign of the number. Check out the [two's complement](https://en.wikipedia.org/wiki/Two%27s_complement)
-representation for more details on how signed integers are represented in memory.
+С 32 битами `u32` может хранить числа от `0` до `2^32 - 1` (см. [`u32::MAX`](https://doc.rust-lang.org/std/primitive.u32.html#associatedconstant.MAX)).  
+При той же разрядности знаковое число (`i32`) может хранить значения от `-2^31` до `2^31 - 1`  
+(см. [`i32::MIN`](https://doc.rust-lang.org/std/primitive.i32.html#associatedconstant.MIN) и [`i32::MAX`](https://doc.rust-lang.org/std/primitive.i32.html#associatedconstant.MAX)).  
+Максимальное значение у `i32` меньше, чем у `u32`, потому что один бит используется для хранения знака числа.  
+Подробнее см. про [дополнительный код (two's complement)](https://en.wikipedia.org/wiki/Two%27s_complement).
 
-### Summary
+### Итог
 
-Combining the two variables (signed/unsigned and bit width), we get the following integer types:
+Комбинируя знак (signed/unsigned) и разрядность, получаем такие типы целых чисел:
 
-| Bit width | Signed | Unsigned |
-| --------- | ------ | -------- |
-| 8-bit     | `i8`   | `u8`     |
-| 16-bit    | `i16`  | `u16`    |
-| 32-bit    | `i32`  | `u32`    |
-| 64-bit    | `i64`  | `u64`    |
-| 128-bit   | `i128` | `u128`   |
+| Разрядность | Signed | Unsigned |
+| ----------- | ------ | -------- |
+| 8 бит       | `i8`   | `u8`     |
+| 16 бит      | `i16`  | `u16`    |
+| 32 бит      | `i32`  | `u32`    |
+| 64 бит      | `i64`  | `u64`    |
+| 128 бит     | `i128` | `u128`   |
 
-## Literals
+## Литералы
 
-A **literal** is a notation for representing a fixed value in source code.\
-For example, `42` is a Rust literal for the number forty-two.
+**Литерал** — это запись фиксированного значения прямо в исходном коде.  
+Например, `42` — это литерал числа сорок два в Rust.
 
-### Type annotations for literals
+### Аннотации типов для литералов
 
-But all values in Rust have a type, so... what's the type of `42`?
+Но все значения в Rust имеют тип. Тогда какой тип у `42`?
 
-The Rust compiler will try to infer the type of a literal based on how it's used.\
-If you don't provide any context, the compiler will default to `i32` for integer literals.\
-If you want to use a different type, you can add the desired integer type as a suffix—e.g. `2u64` is a 2 that's
-explicitly typed as a `u64`.
+Компилятор Rust постарается вывести тип литерала из контекста его использования.  
+Если контекста нет, по умолчанию для целых литералов выбирается `i32`.  
+Чтобы указать другой тип, можно добавить суффикс — например, `2u64` явно задаёт число `2` как `u64`.
 
-### Underscores in literals
+### Подчёркивания в литералах
 
-You can use underscores `_` to improve the readability of large numbers.\
-For example, `1_000_000` is the same as `1000000`.
+Чтобы улучшить читаемость больших чисел, можно использовать подчёркивания `_`.  
+Например, `1_000_000` эквивалентно `1000000`.
 
-## Arithmetic operators
+## Арифметические операторы
 
-Rust supports the following arithmetic operators[^traits] for integers:
+Rust поддерживает следующие арифметические операторы[^traits] для целых чисел:
 
-- `+` for addition
-- `-` for subtraction
-- `*` for multiplication
-- `/` for division
-- `%` for remainder
+- `+` сложение
+- `-` вычитание
+- `*` умножение
+- `/` деление
+- `%` остаток от деления
 
-Precedence and associativity rules for these operators are the same as in mathematics.\
-You can use parentheses to override the default precedence. E.g. `2 * (3 + 4)`.
+Приоритет и ассоциативность операторов такие же, как в математике.  
+Можно использовать скобки, чтобы изменить порядок вычислений, например: `2 * (3 + 4)`.
 
-> ⚠️ **Warning**
+> ⚠️ **Важно**
 >
-> The division operator `/` performs integer division when used with integer types.
-> I.e. the result is truncated towards zero. For example, `5 / 2` is `2`, not `2.5`.
+> Оператор деления `/` выполняет **целочисленное деление**, если используется с целыми типами.  
+> То есть результат усекается к нулю. Например, `5 / 2` равно `2`, а не `2.5`.
 
-## No automatic type coercion
+## Нет автоматического преобразования типов
 
-As we discussed in the previous exercise, Rust is a statically typed language.\
-In particular, Rust is quite strict about type coercion. It won't automatically convert a value from one type to
-another[^coercion],
-even if the conversion is lossless. You have to do it explicitly.
+Как мы обсуждали ранее, Rust — это статически типизированный язык.  
+В частности, он очень строг в отношении преобразований типов. Rust не будет автоматически конвертировать значение из одного типа в другой[^coercion],  
+даже если это безопасно и без потерь. Нужно делать это явно.
 
-For example, you can't assign a `u8` value to a variable with type `u32`, even though all `u8` values are valid `u32`
-values:
+Например, нельзя присвоить значение `u8` переменной типа `u32`, даже несмотря на то, что любое `u8` подходит для `u32`:
 
 ```rust
 let b: u8 = 100;
 let a: u32 = b;
 ```
 
-It'll throw a compilation error:
+Компилятор выдаст ошибку:
 
 ```text
 error[E0308]: mismatched types
@@ -117,18 +111,16 @@ error[E0308]: mismatched types
   |
 ```
 
-We'll see how to convert between types [later in this course](../04_traits/09_from.md).
+Мы разберём, как конвертировать типы [позже в курсе](../04_traits/09_from.md).
 
-## Further reading
+## Дополнительные материалы
 
-- [The integer types section](https://doc.rust-lang.org/book/ch03-02-data-types.html#integer-types) in the official Rust book
+- [Типы целых чисел](https://doc.rust-lang.org/book/ch03-02-data-types.html#integer-types) в официальной книге по Rust
 
-[^bit]: A bit is the smallest unit of data in a computer. It can only have two values: `0` or `1`.
+[^bit]: Бит — это минимальная единица данных в компьютере. Он может принимать только два значения: `0` или `1`.
 
-[^traits]: Rust doesn't let you define custom operators, but it puts you in control of how the built-in operators
-behave.
-We'll talk about operator overloading [later in the course](../04_traits/03_operator_overloading.md), after we've covered traits.
+[^traits]: В Rust нельзя определять собственные операторы, но можно управлять тем, как ведут себя встроенные.  
+Этому посвящена тема [перегрузка операторов](../04_traits/03_operator_overloading.md), после того как мы изучим трейты.
 
-[^coercion]: There are some exceptions to this rule, mostly related to references, smart pointers and ergonomics. We'll
-cover those [later on](../04_traits/07_deref.md).
-A mental model of "all conversions are explicit" will serve you well in the meantime.
+[^coercion]: Из этого правила есть исключения, в основном связанные со ссылками, умными указателями и удобством использования. Мы обсудим их [позже](../04_traits/07_deref.md).  
+Пока можно держать в голове простое правило: «все преобразования выполняются явно».

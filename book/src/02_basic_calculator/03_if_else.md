@@ -1,133 +1,131 @@
-# Control flow, part 1
+# Управляющие конструкции, часть 1
 
-All our programs so far have been pretty straightforward.\
-A sequence of instructions is executed from top to bottom, and that's it.
+До этого момента наши программы были довольно простыми.  
+Последовательность инструкций выполнялась сверху вниз — и всё.
 
-It's time to introduce some **branching**.
+Пришло время познакомиться с **ветвлением**.
 
-## `if` clauses
+## Ключевое слово `if`
 
-The `if` keyword is used to execute a block of code only if a condition is true.
+Ключевое слово `if` используется для выполнения блока кода только в том случае, если условие истинно.
 
-Here's a simple example:
+Пример:
 
 ```rust
 let number = 3;
 if number < 5 {
-    println!("`number` is smaller than 5");
+    println!("`number` меньше 5");
 }
 ```
 
-This program will print `number is smaller than 5` because the condition `number < 5` is true.
+Эта программа выведет `number меньше 5`, потому что условие `number < 5` истинно.
 
-### `else` clauses
+### Ключевое слово `else`
 
-Like most programming languages, Rust supports an optional `else` branch to execute a block of code when the condition in an
-`if` expression is false.\
-For example:
+Как и во многих языках программирования, в Rust есть необязательная ветка `else`, которая выполняется, если условие в `if` ложно.  
+Пример:
 
 ```rust
 let number = 3;
 
 if number < 5 {
-    println!("`number` is smaller than 5");
+println!("`number` меньше 5");
 } else {
-    println!("`number` is greater than or equal to 5");
+println!("`number` больше либо равно 5");
 }
 ```
 
-### `else if` clauses
+### Ключевое слово `else if`
 
-Your code drifts more and more to the right when you have multiple `if` expressions, one nested inside the other.
+Если писать вложенные `if`, код начинает сильно смещаться вправо:
 
 ```rust
 let number = 3;
 
 if number < 5 {
-    println!("`number` is smaller than 5");
+println!("`number` меньше 5");
 } else {
-    if number >= 3 {
-        println!("`number` is greater than or equal to 3, but smaller than 5");
-    } else {
-        println!("`number` is smaller than 3");
-    }
+if number >= 3 {
+println!("`number` больше либо равно 3, но меньше 5");
+} else {
+println!("`number` меньше 3");
+}
 }
 ```
 
-You can use the `else if` keyword to combine multiple `if` expressions into a single one:
+Чтобы избежать лишних вложенностей, можно использовать `else if`:
 
 ```rust
 let number = 3;
 
 if number < 5 {
-    println!("`number` is smaller than 5");
+println!("`number` меньше 5");
 } else if number >= 3 {
-    println!("`number` is greater than or equal to 3, but smaller than 5");
+println!("`number` больше либо равно 3, но меньше 5");
 } else {
-    println!("`number` is smaller than 3");
+println!("`number` меньше 3");
 }
 ```
 
-## Booleans
+## Булевы значения
 
-The condition in an `if` expression must be of type `bool`, a **boolean**.\
-Booleans, just like integers, are a primitive type in Rust.
+Условие в выражении `if` должно быть типа `bool`, то есть булевым значением.  
+Булевы значения, как и целые числа, являются примитивным типом в Rust.
 
-A boolean can have one of two values: `true` or `false`.
+Булево значение может быть либо `true`, либо `false`.
 
-### No truthy or falsy values
+### Нет truthy или falsy значений
 
-If the condition in an `if` expression is not a boolean, you'll get a compilation error.
+Если условие в `if` не является булевым, будет ошибка компиляции.
 
-For example, the following code will not compile:
+Например, этот код не скомпилируется:
 
 ```rust
 let number = 3;
 if number {
-    println!("`number` is not zero");
+    println!("`number` не равно нулю");
 }
 ```
 
-You'll get the following compilation error:
+Ошибка будет такой:
 
-```text
+`text
 error[E0308]: mismatched types
  --> src/main.rs:3:8
   |
 3 |     if number {
   |        ^^^^^^ expected `bool`, found integer
-```
+`
 
-This follows from Rust's philosophy around type coercion: there's no automatic conversion from non-boolean types to booleans.
-Rust doesn't have the concept of **truthy** or **falsy** values, like JavaScript or Python.\
-You have to be explicit about the condition you want to check.
+Это связано с философией Rust по поводу преобразований типов: нет автоматического преобразования других типов в булевый.  
+В Rust отсутствуют понятия **truthy** или **falsy** значений, как в JavaScript или Python.  
+Нужно явно указывать условие, которое проверяешь.
 
-### Comparison operators
+### Операторы сравнения
 
-It's quite common to use comparison operators to build conditions for `if` expressions.\
-Here are the comparison operators available in Rust when working with integers:
+Часто условия для `if` строятся с использованием операторов сравнения.  
+Вот доступные операторы для целых чисел в Rust:
 
-- `==`: equal to
-- `!=`: not equal to
-- `<`: less than
-- `>`: greater than
-- `<=`: less than or equal to
-- `>=`: greater than or equal to
+- `==`: равно
+- `!=`: не равно
+- `<`: меньше
+- `>`: больше
+- `<=`: меньше или равно
+- `>=`: больше или равно
 
-## `if/else` is an expression
+## `if/else` — это выражение
 
-In Rust, `if` expressions are **expressions**, not statements: they return a value.\
-That value can be assigned to a variable or used in other expressions. For example:
+В Rust конструкции `if` — это **выражения**, а не инструкции: они возвращают значение.  
+Это значение можно присвоить переменной или использовать в других выражениях. Пример:
 
 ```rust
 let number = 3;
 let message = if number < 5 {
-    "smaller than 5"
+    "меньше 5"
 } else {
-    "greater than or equal to 5"
+    "больше либо равно 5"
 };
 ```
 
-In the example above, each branch of the `if` evaluates to a string literal,
-which is then assigned to the `message` variable.\
-The only requirement is that both `if` branches return the same type.
+В примере выше каждая ветка `if` возвращает строковый литерал, который затем присваивается переменной `message`.  
+Единственное требование: обе ветки должны возвращать значение одного и того же типа.

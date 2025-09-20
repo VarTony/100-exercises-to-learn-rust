@@ -1,12 +1,12 @@
-# Mutable references
+# Мутабельные ссылки
 
-Your accessor methods should look like this now:
+Твои методы-доступы теперь должны выглядеть так:
 
-```rust
+``rust
 impl Ticket {
-    pub fn title(&self) -> &String {
-        &self.title
-    }
+pub fn title(&self) -> &String {
+&self.title
+}
 
     pub fn description(&self) -> &String {
         &self.description
@@ -16,98 +16,94 @@ impl Ticket {
         &self.status
     }
 }
-```
+``
 
-A sprinkle of `&` here and there did the trick!\
-We now have a way to access the fields of a `Ticket` instance without consuming it in the process.
-Let's see how we can enhance our `Ticket` struct with **setter methods** next.
+Пара `&` в нужных местах решила проблему!  
+Теперь у нас есть способ обращаться к полям `Ticket`, не «съедая» сам объект.  
+Давай посмотрим, как можно дополнить структуру `Ticket` методами-**сеттеры**.
 
-## Setters
+## Сеттеры
 
-Setter methods allow users to change the values of `Ticket`'s private fields while making sure that its invariants
-are respected (i.e. you can't set a `Ticket`'s title to an empty string).
+Сеттеры позволяют изменять значения приватных полей `Ticket`, сохраняя инварианты  
+(например, нельзя установить пустой заголовок).
 
-There are two common ways to implement setters in Rust:
+Есть два распространённых способа реализовать сеттеры в Rust:
 
-- Taking `self` as input.
-- Taking `&mut self` as input.
+- принимая `self` как аргумент;
+- принимая `&mut self` как аргумент.
 
-### Taking `self` as input
+### Принимая `self`
 
-The first approach looks like this:
+Первый подход выглядит так:
 
-```rust
+``rust
 impl Ticket {
     pub fn set_title(mut self, new_title: String) -> Self {
-        // Validate the new title [...]
+        // Валидация нового заголовка [...]
         self.title = new_title;
         self
     }
 }
-```
+``
 
-It takes ownership of `self`, changes the title, and returns the modified `Ticket` instance.\
-This is how you'd use it:
+Метод забирает владение `self`, меняет поле и возвращает изменённый экземпляр.  
+Используется это так:
 
-```rust
+``rust
 let ticket = Ticket::new(
     "Title".into(), 
     "Description".into(), 
     "To-Do".into()
 );
 let ticket = ticket.set_title("New title".into());
-```
+``
 
-Since `set_title` takes ownership of `self` (i.e. it **consumes it**), we need to reassign the result to a variable.
-In the example above we take advantage of **variable shadowing** to reuse the same variable name: when
-you declare a new variable with the same name as an existing one, the new variable **shadows** the old one. This
-is a common pattern in Rust code.
+Поскольку `set_title` забирает владение, результат нужно присвоить переменной.  
+Здесь мы воспользовались **затенением переменной**: новое объявление `ticket` скрывает старое.  
+Это распространённый паттерн в Rust.
 
-`self`-setters work quite nicely when you need to change multiple fields at once: you can chain multiple calls together!
+Такой вариант особенно удобен для цепочек изменений:
 
-```rust
+``rust
 let ticket = ticket
     .set_title("New title".into())
     .set_description("New description".into())
     .set_status("In Progress".into());
-```
+``
 
-### Taking `&mut self` as input
+### Принимая `&mut self`
 
-The second approach to setters, using `&mut self`, looks like this instead:
+Второй способ использует мутабельную ссылку:
 
 ```rust
 impl Ticket {
     pub fn set_title(&mut self, new_title: String) {
-        // Validate the new title [...]
-        
+        // Валидация нового заголовка [...]
         self.title = new_title;
     }
 }
 ```
 
-This time the method takes a mutable reference to `self` as input, changes the title, and that's it.
-Nothing is returned.
-
-You'd use it like this:
+Метод получает мутабельную ссылку, меняет поле и ничего не возвращает.  
+Пример использования:
 
 ```rust
 let mut ticket = Ticket::new(
-    "Title".into(),
-    "Description".into(),
-    "To-Do".into()
+"Title".into(),
+"Description".into(),
+"To-Do".into()
 );
 ticket.set_title("New title".into());
 
-// Use the modified ticket
+// Теперь можно использовать изменённый ticket
 ```
 
-Ownership stays with the caller, so the original `ticket` variable is still valid. We don't need to reassign the result.
-We need to mark `ticket` as mutable though, because we're taking a mutable reference to it.
+Здесь владение остаётся у вызывающего кода,  
+поэтому исходный `ticket` всё ещё доступен.  
+Важно: переменная должна быть объявлена как `mut`, так как мы берём мутабельную ссылку.
 
-`&mut`-setters have a downside: you can't chain multiple calls together.
-Since they don't return the modified `Ticket` instance, you can't call another setter on the result of the first one.
-You have to call each setter separately:
+Минус `&mut`-сеттеров в том, что нельзя выстраивать цепочки вызовов:  
+каждый сеттер вызывается отдельно:
 
 ```rust
 ticket.set_title("New title".into());

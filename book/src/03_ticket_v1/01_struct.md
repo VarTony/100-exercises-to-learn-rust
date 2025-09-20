@@ -1,20 +1,19 @@
-# Structs
+# Структуры
 
-We need to keep track of three pieces of information for each ticket:
+Для каждого тикета нам нужно хранить три части информации:
 
-- A title
-- A description
-- A status
+- Заголовок
+- Описание
+- Статус
 
-We can start by using a [`String`](https://doc.rust-lang.org/std/string/struct.String.html)
-to represent them. `String` is the type defined in Rust's standard library to represent
-[UTF-8 encoded](https://en.wikipedia.org/wiki/UTF-8) text.
+Для этого можно использовать тип [`String`](https://doc.rust-lang.org/std/string/struct.String.html).  
+`String` — это тип из стандартной библиотеки Rust для представления текста в кодировке [UTF-8](https://en.wikipedia.org/wiki/UTF-8).
 
-But how do we **combine** these three pieces of information into a single entity?
+Но как **объединить** эти три части в единую сущность?
 
-## Defining a `struct`
+## Определение `struct`
 
-A `struct` defines a **new Rust type**.
+`struct` задаёт **новый тип** в Rust.
 
 ```rust
 struct Ticket {
@@ -24,14 +23,14 @@ struct Ticket {
 }
 ```
 
-A struct is quite similar to what you would call a class or an object in other programming languages.
+Структура похожа на то, что в других языках называют классом или объектом.
 
-## Defining fields
+## Поля структуры
 
-The new type is built by combining other types as **fields**.\
-Each field must have a name and a type, separated by a colon, `:`. If there are multiple fields, they are separated by a comma, `,`.
+Новый тип строится из других типов, объединённых в **поля**.  
+У каждого поля есть имя и тип, разделённые двоеточием `:`. Если полей несколько, они разделяются запятыми `,`.
 
-Fields don't have to be of the same type, as you can see in the `Configuration` struct below:
+Поля могут быть разных типов, например:
 
 ```rust
 struct Configuration {
@@ -40,12 +39,12 @@ struct Configuration {
 }
 ```
 
-## Instantiation
+## Создание экземпляра
 
-You can create an instance of a struct by specifying the values for each field:
+Экземпляр структуры создаётся указанием значений для всех её полей:
 
 ```rust
-// Syntax: <StructName> { <field_name>: <value>, ... }
+// Синтаксис: <StructName> { <field_name>: <value>, ... }
 let ticket = Ticket {
     title: "Build a ticket system".into(),
     description: "A Kanban board".into(),
@@ -53,87 +52,87 @@ let ticket = Ticket {
 };
 ```
 
-## Accessing fields
+## Доступ к полям
 
-You can access the fields of a struct using the `.` operator:
+К полям структуры можно обращаться через оператор `.`:
 
 ```rust
-// Field access
+// Доступ к полю
 let x = ticket.description;
 ```
 
-## Methods
+## Методы
 
-We can attach behaviour to our structs by defining **methods**.\
-Using the `Ticket` struct as an example:
+К структурам можно привязывать поведение с помощью **методов**.  
+Пример с `Ticket`:
 
 ```rust
 impl Ticket {
-    fn is_open(self) -> bool {
-        self.status == "Open"
-    }
+fn is_open(self) -> bool {
+self.status == "Open"
+}
 }
 
-// Syntax:
+// Синтаксис:
 // impl <StructName> {
 //    fn <method_name>(<parameters>) -> <return_type> {
-//        // Method body
+//        // тело метода
 //    }
 // }
 ```
 
-Methods are pretty similar to functions, with two key differences:
+Методы во многом похожи на функции, но есть два ключевых отличия:
 
-1. methods must be defined inside an **`impl` block**
-2. methods may use `self` as their first parameter.
-   `self` is a keyword and represents the instance of the struct the method is being called on.
+1. методы определяются внутри блока **`impl`**
+2. в качестве первого параметра метод может принимать `self`.  
+   `self` — это ключевое слово, представляющее экземпляр структуры, для которого вызван метод.
 
 ### `self`
 
-If a method takes `self` as its first parameter, it can be called using the **method call syntax**:
+Если метод принимает `self` первым параметром, его можно вызвать через **синтаксис вызова метода**:
 
 ```rust
-// Method call syntax: <instance>.<method_name>(<parameters>)
+// Вызов метода: <экземпляр>.<method_name>(<параметры>)
 let is_open = ticket.is_open();
 ```
 
-This is the same calling syntax you used to perform saturating arithmetic operations on `u32` values
-in [the previous chapter](../02_basic_calculator/09_saturating.md).
+Это тот же синтаксис, что ты использовал для «насыщающих» арифметических операций на `u32`  
+в [предыдущей главе](../02_basic_calculator/09_saturating.md).
 
-### Static methods
+### Статические методы
 
-If a method doesn't take `self` as its first parameter, it's a **static method**.
+Если метод не принимает `self`, он называется **статическим методом**.
 
 ```rust
 struct Configuration {
-    version: u32,
-    active: bool
+version: u32,
+active: bool
 }
 
 impl Configuration {
-    // `default` is a static method on `Configuration`
-    fn default() -> Configuration {
-        Configuration { version: 0, active: false }
-    }
+// `default` — статический метод для `Configuration`
+fn default() -> Configuration {
+Configuration { version: 0, active: false }
+}
 }
 ```
 
-The only way to call a static method is by using the **function call syntax**:
+Вызвать статический метод можно только через **синтаксис функции**:
 
 ```rust
-// Function call syntax: <StructName>::<method_name>(<parameters>)
+// Вызов функции: <StructName>::<method_name>(<параметры>)
 let default_config = Configuration::default();
 ```
 
-### Equivalence
+### Эквивалентность синтаксисов
 
-You can use the function call syntax even for methods that take `self` as their first parameter:
+Даже методы, принимающие `self`, можно вызвать через синтаксис функции:
 
 ```rust
-// Function call syntax:
-//   <StructName>::<method_name>(<instance>, <parameters>)
+// Синтаксис функции:
+//   <StructName>::<method_name>(<instance>, <параметры>)
 let is_open = Ticket::is_open(ticket);
 ```
 
-The function call syntax makes it quite clear that `ticket` is being used as `self`, the first parameter of the method,
-but it's definitely more verbose. Prefer the method call syntax when possible.
+Этот вариант нагляднее показывает, что `ticket` передаётся как `self`,  
+но он более громоздкий. Поэтому при возможности лучше использовать синтаксис вызова метода.

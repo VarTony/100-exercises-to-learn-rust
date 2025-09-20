@@ -1,53 +1,54 @@
-# Destructors
+# Деструкторы
 
-When introducing the heap, we mentioned that you're responsible for freeing the memory you allocate.\
-When introducing the borrow-checker, we also stated that you rarely have to manage memory directly in Rust.
+Когда мы говорили о куче, я упомянул, что именно ты отвечаешь за освобождение выделенной памяти.  
+А когда обсуждали проверку заимствований, мы сказали, что в Rust тебе почти никогда не приходится управлять памятью напрямую.
 
-These two statements might seem contradictory at first.
-Let's see how they fit together by introducing **scopes** and **destructors**.
+Эти два утверждения на первый взгляд противоречат друг другу.  
+Разберёмся, как они сочетаются, познакомившись с понятием **области видимости** и **деструкторов**.
 
-## Scopes
+## Области видимости
 
-The **scope** of a variable is the region of Rust code where that variable is valid, or **alive**.
+**Область видимости** переменной — это участок кода на Rust, в котором эта переменная действительна, или, другими словами, «жива».
 
-The scope of a variable starts with its declaration.
-It ends when one of the following happens:
+Она начинается с момента объявления переменной. Заканчивается, когда выполняется одно из условий:
 
-1. the block (i.e. the code between `{}`) where the variable was declared ends
-   ```rust
-   fn main() {
-      // `x` is not yet in scope here
-      let y = "Hello".to_string();
-      let x = "World".to_string(); // <-- x's scope starts here...
-      let h = "!".to_string(); //   |
-   } //  <-------------- ...and ends here
-   ```
-2. ownership of the variable is transferred to someone else (e.g. a function or another variable)
-   ```rust
-   fn compute(t: String) {
-      // Do something [...]
-   }
+1. Завершается блок (код в `{}`), где переменная была объявлена
 
-   fn main() {
-       let s = "Hello".to_string(); // <-- s's scope starts here...
-                   //                    | 
-       compute(s); // <------------------- ..and ends here
-                   //   because `s` is moved into `compute`
-   }
-   ```
+```rust
+fn main() {
+   // `x` ещё не в области видимости
+   let y = "Hello".to_string();
+   let x = "World".to_string(); // <-- область x начинается здесь...
+   let h = "!".to_string();     //   |
+} //  <-------------- ...и заканчивается здесь
+```
 
-## Destructors
+2. Владение переменной передаётся другому объекту (например, функции или другой переменной)
 
-When the owner of a value goes out of scope, Rust invokes its **destructor**.\
-The destructor tries to clean up the resources used by that value—in particular, whatever memory it allocated.
+```rust
+fn compute(t: String) {
+// Что-то делаем [...]
+}
 
-You can manually invoke the destructor of a value by passing it to `std::mem::drop`.\
-That's why you'll often hear Rust developers saying "that value has been **dropped**" as a way to state that a value
-has gone out of scope and its destructor has been invoked.
+fn main() {
+let s = "Hello".to_string(); // <-- область s начинается здесь...
+//                  |
+compute(s);  // <----------------- ...и заканчивается здесь
+// потому что `s` перемещён в `compute`
+}
+```
 
-### Visualizing drop points
+## Деструкторы
 
-We can insert explicit calls to `drop` to "spell out" what the compiler does for us. Going back to the previous example:
+Когда владелец значения выходит из области видимости, Rust вызывает его **деструктор**.  
+Деструктор занимается освобождением ресурсов, связанных с этим значением — в частности, освобождением памяти.
+
+Можно вызвать деструктор вручную, передав значение в `std::mem::drop`.  
+Поэтому в Rust часто говорят: «значение было **сброшено**» (*dropped*) — то есть оно вышло из области видимости, и сработал деструктор.
+
+### Визуализация точек освобождения
+
+Можно вставить явные вызовы `drop`, чтобы наглядно показать, что делает компилятор. Например:
 
 ```rust
 fn main() {
@@ -57,59 +58,57 @@ fn main() {
 }
 ```
 
-It's equivalent to:
+Эквивалентно такому коду:
 
 ```rust
 fn main() {
    let y = "Hello".to_string();
    let x = "World".to_string();
    let h = "!".to_string();
-   // Variables are dropped in reverse order of declaration
+   // Переменные освобождаются в порядке, обратном объявлению
    drop(h);
    drop(x);
    drop(y);
 }
 ```
 
-Let's look at the second example instead, where `s`'s ownership is transferred to `compute`:
+Во втором примере, где `s` передаётся функции `compute`:
 
 ```rust
 fn compute(s: String) {
-   // Do something [...]
+// Что-то делаем [...]
 }
 
 fn main() {
-   let s = "Hello".to_string();
-   compute(s);
+let s = "Hello".to_string();
+compute(s);
 }
 ```
 
-It's equivalent to this:
+Это эквивалентно следующему:
 
 ```rust
 fn compute(t: String) {
-    // Do something [...]
-    drop(t); // <-- Assuming `t` wasn't dropped or moved 
-             //     before this point, the compiler will call 
-             //     `drop` here, when it goes out of scope
+// Что-то делаем [...]
+drop(t); // <-- Если `t` не был освобождён или перемещён ранее,
+//     компилятор вызовет `drop` здесь,
+//     когда t выйдет из области видимости
 }
 
 fn main() {
-    let s = "Hello".to_string();
-    compute(s);
+let s = "Hello".to_string();
+compute(s);
 }
 ```
 
-Notice the difference: even though `s` is no longer valid after `compute` is called in `main`, there is no `drop(s)`
-in `main`.
-When you transfer ownership of a value to a function, you're also **transferring the responsibility of cleaning it up**.
+Обрати внимание на разницу: хотя после вызова `compute(s)` переменная `s` в `main` уже недействительна, там нет `drop(s)`.  
+Передавая владение функции, ты также **передаёшь ответственность за освобождение**.
 
-This ensures that the destructor for a value is called **at most[^leak] once**, preventing
-[double free bugs](https://owasp.org/www-community/vulnerabilities/Doubly_freeing_memory) by design.
+Это гарантирует, что деструктор для значения вызовется **не более одного раза[^leak]**, предотвращая ошибки «двойного освобождения памяти» по умолчанию.
 
-### Use after drop
+### Использование после освобождения
 
-What happens if you try to use a value after it's been dropped?
+Что произойдёт, если попытаться использовать значение после того, как оно было освобождено?
 
 ```rust
 let x = "Hello".to_string();
@@ -117,25 +116,24 @@ drop(x);
 println!("{}", x);
 ```
 
-If you try to compile this code, you'll get an error:
+Компилятор выдаст ошибку:
 
-```rust
+```text
 error[E0382]: use of moved value: `x`
  --> src/main.rs:4:20
   |
 3 |     drop(x);
-  |          - value moved here
+  |          - значение перемещено здесь
 4 |     println!("{}", x);
-  |                    ^ value used here after move
+  |                    ^ значение используется после перемещения
 ```
 
-Drop **consumes** the value it's called on, meaning that the value is no longer valid after the call.\
-The compiler will therefore prevent you from using it, avoiding [use-after-free bugs](https://owasp.org/www-community/vulnerabilities/Using_freed_memory).
+`drop` **поглощает** значение, значит после вызова оно больше недействительно.  
+Поэтому компилятор запрещает его использовать, защищая от ошибок типа *use-after-free*.
 
-### Dropping references
+### Освобождение ссылок
 
-What if a variable contains a reference?\
-For example:
+А что если переменная содержит ссылку?
 
 ```rust
 let x = 42i32;
@@ -143,8 +141,8 @@ let y = &x;
 drop(y);
 ```
 
-When you call `drop(y)`... nothing happens.\
-If you actually try to compile this code, you'll get a warning:
+При вызове `drop(y)`... ничего не происходит.  
+Компилятор выдаст предупреждение:
 
 ```text
 warning: calls to `std::mem::drop` with a reference 
@@ -154,16 +152,15 @@ warning: calls to `std::mem::drop` with a reference
 4 |     drop(y);
   |     ^^^^^-^
   |          |
-  |          argument has type `&i32`
+  |          аргумент имеет тип `&i32`
   |
 ```
 
-It goes back to what we said earlier: we only want to call the destructor once.\
-You can have multiple references to the same value—if we called the destructor for the value they point at
-when one of them goes out of scope, what would happen to the others?
-They would refer to a memory location that's no longer valid: a so-called [**dangling pointer**](https://en.wikipedia.org/wiki/Dangling_pointer),
-a close relative of [**use-after-free bugs**](https://owasp.org/www-community/vulnerabilities/Using_freed_memory).
-Rust's ownership system rules out these kinds of bugs by design.
+Это связано с тем, что деструктор должен вызываться только один раз.  
+А ссылок на одно значение может быть несколько.  
+Если бы деструктор вызывался при освобождении каждой ссылки, то остальные ссылки указывали бы на уже невалидную область памяти — так называемый [**висячий указатель**](https://ru.wikipedia.org/wiki/Висячий_указатель), разновидность ошибки *use-after-free*.
 
-[^leak]: Rust doesn't guarantee that destructors will run. They won't, for example, if
-you explicitly choose to [leak memory](../07_threads/03_leak.md).
+Система владения в Rust исключает такие ситуации на уровне компилятора.
+
+[^leak]: Rust не гарантирует, что деструкторы всегда будут вызваны.  
+Например, они не сработают, если явно [утечь память](../07_threads/03_leak.md).

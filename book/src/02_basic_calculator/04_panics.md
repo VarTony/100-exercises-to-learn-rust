@@ -1,7 +1,7 @@
-# Panics
+# Panic
 
-Let's go back to the `speed` function you wrote for the ["Variables" section](02_variables.md).
-It probably looked something like this:
+Вернёмся к функции `speed`, которую ты писал в разделе ["Переменные"](02_variables.md).  
+Она, вероятно, выглядела так:
 
 ```rust
 fn speed(start: u32, end: u32, time_elapsed: u32) -> u32 {
@@ -10,45 +10,41 @@ fn speed(start: u32, end: u32, time_elapsed: u32) -> u32 {
 }
 ```
 
-If you have a keen eye, you might have spotted one issue[^one]: what happens if `time_elapsed` is zero?
+Если присмотреться внимательнее[^one], можно заметить проблему: что произойдёт, если `time_elapsed` будет равно нулю?
 
-You can try it
-out [on the Rust playground](https://play.rust-lang.org/?version=stable&mode=debug&edition=2021&gist=36e5ddbe3b3f741dfa9f74c956622bac)!\
-The program will exit with the following error message:
+Можешь попробовать это [в Rust playground](https://play.rust-lang.org/?version=stable&mode=debug&edition=2021&gist=36e5ddbe3b3f741dfa9f74c956622bac)!  
+Программа завершится с таким сообщением об ошибке:
 
 ```text
 thread 'main' panicked at src/main.rs:3:5:
 attempt to divide by zero
 ```
 
-This is known as a **panic**.\
-A panic is Rust's way to signal that something went so wrong that
-the program can't continue executing, it's an **unrecoverable error**[^catching]. Division by zero classifies as such an
-error.
+Это называется **паника**.  
+Паника — это способ Rust сообщить, что что-то пошло настолько плохо, что программа не может продолжать выполнение. Это **неустранимая ошибка**[^catching].  
+Деление на ноль относится именно к таким ошибкам.
 
-## The panic! macro
+## Макрос panic!
 
-You can intentionally trigger a panic by calling the `panic!` macro[^macro]:
+Можно специально вызвать панику с помощью макроса `panic!`[^macro]:
 
 ```rust
 fn main() {
-    panic!("This is a panic!");
-    // The line below will never be executed
+    panic!("Это паника!");
+    // Строка ниже никогда не будет выполнена
     let x = 1 + 2;
 }
 ```
 
-There are other mechanisms to work with recoverable errors in Rust, which [we'll cover later](../05_ticket_v2/06_fallibility.md).
-For the time being we'll stick with panics as a brutal but simple stopgap solution.
+Существуют и другие механизмы для работы с устранимыми ошибками, о которых мы поговорим [позже](../05_ticket_v2/06_fallibility.md).  
+А пока будем использовать паники как грубое, но простое временное решение.
 
-## Further reading
+## Дополнительные материалы
 
-- [The panic! macro documentation](https://doc.rust-lang.org/std/macro.panic.html)
+- [Документация по макросу panic!](https://doc.rust-lang.org/std/macro.panic.html)
 
-[^one]: There's another issue with `speed` that we'll address soon enough. Can you spot it?
+[^one]: В функции `speed` есть и другая проблема, о которой мы скоро поговорим. Сможешь заметить её?
 
-[^catching]: You can try to catch a panic, but it should be a last resort attempt reserved for very specific
-circumstances.
+[^catching]: Панику можно попытаться перехватить, но это должно быть крайней мерой для очень специфических ситуаций.
 
-[^macro]: If it's followed by a `!`, it's a macro invocation. Think of macros as spicy functions for now. We'll
-cover them in more detail later in the course.
+[^macro]: Суффикс `!` указывает, что это вызов макроса. Пока что можно думать о макросах как об «острых» функциях. Подробно они будут разобраны позже в курсе.

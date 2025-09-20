@@ -1,11 +1,11 @@
-# Factorial
+# Факториал
 
-So far you've learned:
+К этому моменту ты уже познакомился с:
 
-- How to define a function
-- How to call a function
-- Which integer types are available in Rust
-- Which arithmetic operators are available for integers
-- How to execute conditional logic via comparisons and `if`/`else` expressions
+- тем, как определять функцию
+- тем, как вызывать функцию
+- какими типами целых чисел располагает Rust
+- какими арифметическими операторами можно пользоваться для работы с целыми числами
+- как выполнять условную логику с помощью сравнений и выражений `if`/`else`
 
-It looks like you're ready to tackle factorials!
+Похоже, ты готов перейти к вычислению факториалов!

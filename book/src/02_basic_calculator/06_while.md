@@ -1,85 +1,85 @@
-# Loops, part 1: `while`
+# Циклы, часть 1: `while`
 
-Your implementation of `factorial` has been forced to use recursion.\
-This may feel natural to you, especially if you're coming from a functional programming background.
-Or it may feel strange, if you're used to more imperative languages like C or Python.
+Реализация функции `factorial` до этого была основана на рекурсии.  
+Это может показаться естественным, если у тебя есть опыт в функциональном программировании.  
+Или, наоборот, непривычным, если ты привык к более императивным языкам, таким как C или Python.
 
-Let's see how you can implement the same functionality using a **loop** instead.
+Давай посмотрим, как реализовать ту же функциональность с помощью **цикла**.
 
-## The `while` loop
+## Цикл `while`
 
-A `while` loop is a way to execute a block of code as long as a **condition** is true.\
-Here's the general syntax:
+Цикл `while` выполняет блок кода до тех пор, пока условие остаётся истинным.  
+Общий синтаксис:
 
 ```rust
-while <condition> {
-    // code to execute
+while <условие> {
+    // код для выполнения
 }
 ```
 
-For example, we might want to sum the numbers from 1 to 5:
+Например, можно просуммировать числа от 1 до 5:
 
 ```rust
 let sum = 0;
 let i = 1;
-// "while i is less than or equal to 5"
+// "пока i меньше или равно 5"
 while i <= 5 {
-    // `+=` is a shorthand for `sum = sum + i`
+    // `+=` это сокращение для `sum = sum + i`
     sum += i;
     i += 1;
 }
 ```
 
-This will keep adding 1 to `i` and `i` to `sum` until `i` is no longer less than or equal to 5.
+Этот код будет увеличивать `i` на 1 и добавлять его к `sum`, пока `i` не станет больше 5.
 
-## The `mut` keyword
+## Ключевое слово `mut`
 
-The example above won't compile as is. You'll get an error like:
+Пример выше в таком виде не скомпилируется. Ты получишь ошибку:
 
 ```text
 error[E0384]: cannot assign twice to immutable variable `sum`
- --> src/main.rs:7:9
-  |
+--> src/main.rs:7:9
+|
 2 |     let sum = 0;
-  |         ---
-  |         |
-  |         first assignment to `sum`
-  |         help: consider making this binding mutable: `mut sum`
+|         ---
+|         |
+|         first assignment to `sum`
+|         help: consider making this binding mutable: `mut sum`
 ...
 7 |         sum += i;
-  |         ^^^^^^^^ cannot assign twice to immutable variable
+|         ^^^^^^^^ cannot assign twice to immutable variable
 
 error[E0384]: cannot assign twice to immutable variable `i`
- --> src/main.rs:8:9
-  |
+--> src/main.rs:8:9
+|
 3 |     let i = 1;
-  |         -
-  |         |
-  |         first assignment to `i`
-  |         help: consider making this binding mutable: `mut i`
+|         -
+|         |
+|         first assignment to `i`
+|         help: consider making this binding mutable: `mut i`
 ...
 8 |         i += 1;
-  |         ^^^^^^ cannot assign twice to immutable variable
+|         ^^^^^^ cannot assign twice to immutable variable
 ```
 
-This is because variables in Rust are **immutable** by default.\
-You can't change their value once it has been assigned.
+Это потому, что переменные в Rust по умолчанию **неизменяемые**.  
+После присвоения их значение менять нельзя.
 
-If you want to allow modifications, you have to declare the variable as **mutable** using the `mut` keyword:
+Если нужно разрешить изменения, объяви переменную как **mutable** с помощью ключевого слова `mut`:
 
 ```rust
-// `sum` and `i` are mutable now!
+// теперь `sum` и `i` изменяемые!
 let mut sum = 0;
 let mut i = 1;
 
 while i <= 5 {
-    sum += i;
-    i += 1;
+sum += i;
+i += 1;
 }
 ```
 
-This will compile and run without errors.
+Этот код успешно скомпилируется и отработает без ошибок.
 
-## Further reading
+## Дополнительные материалы
 
-- [`while` loop documentation](https://doc.rust-lang.org/std/keyword.while.html)
+- [Документация по циклу `while`](https://doc.rust-lang.org/std/keyword.while.html)

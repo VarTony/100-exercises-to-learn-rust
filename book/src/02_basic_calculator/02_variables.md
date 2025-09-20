@@ -1,88 +1,81 @@
-# Variables
+# Переменные
 
-In Rust, you can use the `let` keyword to declare **variables**.\
-For example:
+В Rust для объявления **переменных** используется ключевое слово `let`.  
+Например:
 
 ```rust
 let x = 42;
 ```
 
-Above we defined a variable `x` and assigned it the value `42`.
+Здесь мы определили переменную `x` и присвоили ей значение `42`.
 
-## Type
+## Тип
 
-Every variable in Rust must have a type. It can either be inferred by the compiler or explicitly specified by the
-developer.
+У каждой переменной в Rust должен быть тип. Он может быть выведен компилятором или явно указан разработчиком.
 
-### Explicit type annotation
+### Явная аннотация типа
 
-You can specify the variable type by adding a colon `:` followed by the type after the variable name. For example:
+Можно задать тип переменной, добавив двоеточие `:` и имя типа после имени переменной. Например:
 
 ```rust
-// let <variable_name>: <type> = <expression>;
+// let <имя_переменной>: <тип> = <выражение>;
 let x: u32 = 42;
 ```
 
-In the example above, we explicitly constrained the type of `x` to be `u32`.
+В этом примере мы явно указали, что `x` имеет тип `u32`.
 
-### Type inference
+### Выведение типа
 
-If we don't specify the type of a variable, the compiler will try to infer it based on the context in which the variable
-is used.
+Если мы не укажем тип переменной, компилятор попытается вывести его из контекста использования переменной.
 
 ```rust
 let x = 42;
 let y: u32 = x;
 ```
 
-In the example above, we didn't specify the type of `x`.\
-`x` is later assigned to `y`, which is explicitly typed as `u32`. Since Rust doesn't perform automatic type coercion,
-the compiler infers the type of `x` to be `u32`—the same as `y` and the only type that will allow the program to compile
-without errors.
+В примере выше тип `x` не указан.  
+Позже `x` присваивается `y`, у которой явно указан тип `u32`. Так как Rust не выполняет автоматическое преобразование типов, компилятор выводит, что `x` также имеет тип `u32` — это единственный вариант, при котором программа скомпилируется без ошибок.
 
-### Inference limitations
+### Ограничения вывода типов
 
-The compiler sometimes needs a little help to infer the correct variable type based on its usage.\
-In those cases you'll get a compilation error and the compiler will ask you to provide an explicit type hint to
-disambiguate the situation.
+Иногда компилятору не хватает контекста, чтобы вывести правильный тип переменной.  
+В таких случаях вы получите ошибку компиляции, и компилятор попросит явно указать тип, чтобы устранить неоднозначность.
 
-## Function arguments are variables
+## Аргументы функций — тоже переменные
 
-Not all heroes wear capes, not all variables are declared with `let`.\
-Function arguments are variables too!
+Не все герои носят плащи, и не все переменные объявляются с помощью `let`.  
+Аргументы функций — это тоже переменные!
 
-```rust
+`rust
 fn add_one(x: u32) -> u32 {
     x + 1
 }
-```
+`
 
-In the example above, `x` is a variable of type `u32`.\
-The only difference between `x` and a variable declared with `let` is that functions arguments **must** have their type
-explicitly declared. The compiler won't infer it for you.\
-This constraint allows the Rust compiler (and us humans!) to understand the function's signature without having to look
-at its implementation. That's a big boost for compilation speed[^speed]!
+В этом примере `x` — переменная типа `u32`.  
+Единственное отличие от переменной, объявленной через `let`, заключается в том, что аргументы функций **обязаны** иметь явно указанный тип. Компилятор не выведет его за вас.  
+Такое ограничение помогает компилятору Rust (и нам, людям!) понимать сигнатуру функции без заглядывания в её реализацию. Это значительно ускоряет компиляцию[^speed]!
 
-## Initialization
+## Инициализация
 
-You don't have to initialize a variable when you declare it.\
-For example
+При объявлении переменной её не обязательно сразу инициализировать.  
+Например:
 
-```rust
+`rust
 let x: u32;
-```
+`
 
-is a valid variable declaration.\
-However, you must initialize the variable before using it. The compiler will throw an error if you don't:
+Это корректное объявление переменной.  
+Однако использовать её до инициализации нельзя. Если попробовать, компилятор выдаст ошибку:
 
-```rust
+`rust
 let x: u32;
 let y = x + 1;
-```
+`
 
-will throw a compilation error:
+Ошибка будет такой:
 
-```text
+`text
 error[E0381]: used binding `x` isn't initialized
  --> src/main.rs:3:9
   |
@@ -95,6 +88,6 @@ help: consider assigning a value
   |
 2 | let x: u32 = 0;
   |            +++
-```
+`
 
-[^speed]: The Rust compiler needs all the help it can get when it comes to compilation speed.
+[^speed]: Компилятору Rust нужна любая помощь, когда речь идёт о скорости компиляции.

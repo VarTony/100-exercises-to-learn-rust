@@ -1,20 +1,21 @@
-# Heap
+# Куча (Heap)
 
-The stack is great, but it can't solve all our problems. What about data whose size is not known at compile time?
-Collections, strings, and other dynamically-sized data cannot be (entirely) stack-allocated.
-That's where the **heap** comes in.
+Стек — это отличная штука, но он не решает всех проблем.  
+Что делать с данными, размер которых **неизвестен во время компиляции**?  
+Коллекции, строки и другие динамические структуры не могут быть (полностью) размещены в стеке.  
+Именно для этого существует **куча**.
 
-## Heap allocations
+## Выделение памяти в куче
 
-You can visualize the heap as a big chunk of memory—a huge array, if you will.\
-Whenever you need to store data on the heap, you ask a special program, the **allocator**, to reserve for you
-a subset of the heap. We call this interaction (and the memory you reserved) a **heap allocation**.
-If the allocation succeeds, the allocator will give you a **pointer** to the start of the reserved block.
+Кучу можно представить как большой кусок памяти — огромный массив, если угодно.  
+Когда вам нужно сохранить данные в куче, вы обращаетесь к специальной программе — **аллокатору**,  
+чтобы он зарезервировал часть памяти. Такая операция называется **выделением памяти в куче**.  
+Если запрос успешен, аллокатор возвращает вам **указатель** на начало выделенного блока.
 
-## No automatic de-allocation
+## Нет автоматического освобождения
 
-The heap is structured quite differently from the stack.\
-Heap allocations are not contiguous, they can be located anywhere inside the heap.
+Стек устроен линейно и компактно, а вот куча — нет.  
+Выделенные блоки могут располагаться в разных местах:
 
 ```
 +---+---+---+---+---+---+-...-+-...-+---+---+---+---+---+---+---+
@@ -22,35 +23,37 @@ Heap allocations are not contiguous, they can be located anywhere inside the hea
 +---+---+---+---+---+---+ ... + ... +---+---+---+---+---+---+---+
 ```
 
-It's the allocator's job to keep track of which parts of the heap are in use and which are free.
-The allocator won't automatically free the memory you allocated, though: you need to be deliberate about it,
-calling the allocator again to **free** the memory you no longer need.
+Аллокатор ведёт учёт занятых и свободных областей,  
+но **сам он память не освобождает** — программист должен явно вызвать освобождение,  
+если данные больше не нужны.
 
-## Performance
+## Производительность
 
-The heap's flexibility comes at a cost: heap allocations are **slower** than stack allocations.
-There's a lot more bookkeeping involved!\
-If you read articles about performance optimization you'll often be advised to minimize heap allocations
-and prefer stack-allocated data whenever possible.
+Гибкость кучи имеет цену: выделение памяти в куче **медленнее**, чем в стеке.  
+Здесь больше «бухгалтерии»: нужно искать подходящий участок, вести учёт фрагментации и т. п.
 
-## `String`'s memory layout
+Поэтому в статьях по оптимизации часто советуют:  
+сводите к минимуму работу с кучей и используйте стек, если это возможно.
 
-When you create a local variable of type `String`,
-Rust is forced to allocate on the heap[^empty]: it doesn't know in advance how much text you're going to put in it,
-so it can't reserve the right amount of space on the stack.\
-But a `String` is not _entirely_ heap-allocated, it also keeps some data on the stack. In particular:
+## Как хранится `String`
 
-- The **pointer** to the heap region you reserved.
-- The **length** of the string, i.e. how many bytes are in the string.
-- The **capacity** of the string, i.e. how many bytes have been reserved on the heap.
+Когда вы создаёте локальную переменную типа `String`,  
+Rust **обязан** разместить данные в куче[^empty]:  
+он не знает заранее, сколько текста вы туда запишете.
 
-Let's look at an example to understand this better:
+Но `String` хранится не только в куче — часть информации остаётся в стеке:
+
+- **указатель** на выделенную область в куче;
+- **длина** строки (в байтах);
+- **вместимость** (сколько байт выделено под строку в куче).
+
+Пример:
 
 ```rust
 let mut s = String::with_capacity(5);
 ```
 
-If you run this code, memory will be laid out like this:
+После выполнения память будет выглядеть так:
 
 ```
       +---------+--------+----------+
@@ -65,14 +68,11 @@ Heap:  | ? | ? | ? | ? | ? |
        +---+---+---+---+---+
 ```
 
-We asked for a `String` that can hold up to 5 bytes of text.\
-`String::with_capacity` goes to the allocator and asks for 5 bytes of heap memory. The allocator returns
-a pointer to the start of that memory block.\
-The `String` is empty, though. On the stack, we keep track of this information by distinguishing between
-the length and the capacity: this `String` can hold up to 5 bytes, but it currently holds 0 bytes of
-actual text.
+Мы запросили строку с вместимостью 5 байт.  
+Аллокатор выделил блок на 5 байт и вернул указатель на его начало.  
+Строка пока пустая: `length = 0`, но `capacity = 5`.
 
-If you push some text into the `String`, the situation will change:
+Теперь добавим текст:
 
 ```rust
 s.push_str("Hey");
@@ -91,52 +91,45 @@ Heap:  | H | e | y | ? | ? |
        +---+---+---+---+---+
 ```
 
-`s` now holds 3 bytes of text. Its length is updated to 3, but capacity remains 5.
-Three of the five bytes on the heap are used to store the characters `H`, `e`, and `y`.
+Теперь строка хранит 3 байта (`"Hey"`).  
+`length = 3`, `capacity` всё ещё 5.
 
 ### `usize`
 
-How much space do we need to store pointer, length and capacity on the stack?\
-It depends on the **architecture** of the machine you're running on.
+Сколько места нужно, чтобы хранить указатель, длину и вместимость в стеке?  
+Это зависит от **архитектуры процессора**.
 
-Every memory location on your machine has an [**address**](https://en.wikipedia.org/wiki/Memory_address), commonly
-represented as an unsigned integer.
-Depending on the maximum size of the address space (i.e. how much memory your machine can address),
-this integer can have a different size. Most modern machines use either a 32-bit or a 64-bit address space.
+Адрес памяти — это целое число без знака.  
+В 32-битных системах он умещается в `u32`, в 64-битных — в `u64`.
 
-Rust abstracts away these architecture-specific details by providing the `usize` type:
-an unsigned integer that's as big as the number of bytes needed to address memory on your machine.
-On a 32-bit machine, `usize` is equivalent to `u32`. On a 64-bit machine, it matches `u64`.
+В Rust для этого типа используется `usize`:
 
-Capacity, length and pointers are all represented as `usize`s in Rust[^equivalence].
+- на 32-битной машине `usize == u32`;
+- на 64-битной машине `usize == u64`.
 
-### No `std::mem::size_of` for the heap
+Именно в `usize` хранятся длина, вместимость и указатель строки[^equivalence].
 
-`std::mem::size_of` returns the amount of space a type would take on the stack,
-which is also known as the **size of the type**.
+### Почему нет `std::mem::size_of` для кучи
 
-> What about the memory buffer that `String` is managing on the heap? Isn't that
-> part of the size of `String`?
+Функция [`std::mem::size_of`](https://doc.rust-lang.org/std/mem/fn.size_of.html)  
+возвращает **размер типа на стеке**.
 
-No!\
-That heap allocation is a **resource** that `String` is managing.
-It's not considered to be part of the `String` type by the compiler.
+> Но ведь `String` использует ещё и кучу — почему это не учитывается?
 
-`std::mem::size_of` doesn't know (or care) about additional heap-allocated data
-that a type might manage or refer to via pointers, as is the case with `String`,
-therefore it doesn't track its size.
+Потому что данные в куче — это **ресурс**, которым управляет структура,  
+а не часть её фиксированного размера.
 
-Unfortunately there is no equivalent of `std::mem::size_of` to measure the amount of
-heap memory that a certain value is allocating at runtime. Some types might
-provide methods to inspect their heap usage (e.g. `String`'s `capacity` method),
-but there is no general-purpose "API" to retrieve runtime heap usage in Rust.\
-You can, however, use a memory profiler tool (e.g. [DHAT](https://valgrind.org/docs/manual/dh-manual.html)
-or [a custom allocator](https://docs.rs/dhat/latest/dhat/)) to inspect the heap usage of your program.
+`size_of` не знает о динамических выделениях и не учитывает их.
 
-[^empty]: `std` doesn't allocate if you create an **empty** `String` (i.e. `String::new()`).
-Heap memory will be reserved when you push data into it for the first time.
+Универсального API для измерения использования кучи в Rust нет.  
+Некоторые типы (например, `String::capacity`) дают косвенную информацию,  
+но в целом для анализа используют профайлеры памяти  
+(например, [DHAT](https://valgrind.org/docs/manual/dh-manual.html) или  
+[кастомный аллокатор](https://docs.rs/dhat/latest/dhat/)).
 
-[^equivalence]: The size of a pointer depends on the operating system too.
-In certain environments, a pointer is **larger** than a memory address (e.g. [CHERI](https://web.archive.org/web/20240517051950/https://blog.acolyer.org/2019/05/28/cheri-abi/)).
-Rust makes the simplifying assumption that pointers are the same size as memory addresses,
-which is true for most modern systems you're likely to encounter.
+[^empty]: При создании пустой строки (`String::new()`) память в куче ещё не выделяется.  
+Это произойдёт только при первой записи.
+
+[^equivalence]: В редких архитектурах (например, [CHERI](https://web.archive.org/web/20240517051950/https://blog.acolyer.org/2019/05/28/cheri-abi/))  
+указатели могут быть шире адреса. Rust упрощает задачу и считает размер указателя равным размеру адреса,  
+что верно для большинства современных систем.

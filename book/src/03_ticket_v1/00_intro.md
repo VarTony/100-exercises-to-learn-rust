@@ -1,18 +1,17 @@
-# Modelling A Ticket
+# Моделирование тикета
 
-The first chapter should have given you a good grasp over some of Rust's primitive types, operators and
-basic control flow constructs.\
-In this chapter we'll go one step further and cover what makes Rust truly unique: **ownership**.\
-Ownership is what enables Rust to be both memory-safe and performant, with no garbage collector.
+Первая глава должна была дать тебе хорошее понимание примитивных типов Rust, операторов  
+и базовых управляющих конструкций.
 
-As our running example, we'll use a (JIRA-like) ticket, the kind you'd use to track bugs, features, or tasks in
-a software project.\
-We'll take a stab at modeling it in Rust. It'll be the first iteration—it won't be perfect nor very idiomatic
-by the end of the chapter. It'll be enough of a challenge though!\
-To move forward you'll have to pick up several new Rust concepts, such as:
+В этой главе мы сделаем шаг дальше и разберём то, что делает Rust по-настоящему уникальным: **владение** (*ownership*).  
+Именно владение позволяет Rust быть одновременно безопасным с точки зрения памяти и производительным — без сборщика мусора.
 
-- `struct`s, one of Rust's ways to define custom types
-- Ownership, references and borrowing
-- Memory management: stack, heap, pointers, data layout, destructors
-- Modules and visibility
-- Strings
+В качестве примера мы возьмём тикет (в духе JIRA), такой, каким обычно пользуются для отслеживания багов, задач или новых фич в проекте.  
+Попробуем смоделировать его в Rust. Это будет первая итерация — она не будет идеальной или полностью идиоматичной.  
+Но задача окажется достаточно непростой, чтобы по пути мы освоили несколько новых концепций Rust:
+
+- `struct` — один из способов определять собственные типы
+- Владение, ссылки и заимствование
+- Управление памятью: стек, куча, указатели, расположение данных, деструкторы
+- Модули и область видимости
+- Строки

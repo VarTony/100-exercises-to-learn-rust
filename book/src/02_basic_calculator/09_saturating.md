@@ -16,11 +16,12 @@ let sum = x.wrapping_add(y);
 assert_eq!(sum, 0);
 ```
 
-## `saturating_` methods
+## Методы `saturating_`
 
-Alternatively, you can opt into **saturating arithmetic** by using the `saturating_` methods.\
-Instead of wrapping around, saturating arithmetic will return the maximum or minimum value for the integer type.
-For example:
+Альтернативный вариант — использовать **насыщающую арифметику** (*saturating arithmetic*) через методы `saturating_`.  
+Вместо оборачивания такие операции возвращают минимальное или максимальное значение типа.
+
+Пример:
 
 ```rust
 let x = 255u8;
@@ -29,11 +30,11 @@ let sum = x.saturating_add(y);
 assert_eq!(sum, 255);
 ```
 
-Since `255 + 1` is `256`, which is bigger than `u8::MAX`, the result is `u8::MAX` (255).\
-The opposite happens for underflows: `0 - 1` is `-1`, which is smaller than `u8::MIN`, so the result is `u8::MIN` (0).
+Так как `255 + 1 = 256`, что больше, чем `u8::MAX`, результатом становится `u8::MAX` (255).  
+При недополнении происходит обратное: `0 - 1 = -1`, что меньше `u8::MIN`, поэтому результатом будет `u8::MIN` (0).
 
-You can't get saturating arithmetic via the `overflow-checks` profile setting—you have to explicitly opt into it
-when performing the arithmetic operation.
+Важно: насыщающая арифметика не зависит от настройки профиля `overflow-checks`.  
+Чтобы ею воспользоваться, нужно явно вызывать соответствующие методы.
 
-[^method]: You can think of methods as functions that are "attached" to a specific type.
-We'll cover methods (and how to define them) in the next chapter.
+[^method]: О методах можно думать как о функциях, «прикреплённых» к конкретному типу.  
+Мы подробнее разберём методы (и их определение) в следующей главе.

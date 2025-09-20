@@ -1,21 +1,21 @@
-# Memory layout
+# Размещение в памяти
 
-We've looked at ownership and references from an operational point of view—what you can and can't do with them.
-Now it's a good time to take a look under the hood: let's talk about **memory**.
+Мы уже посмотрели на владение и ссылки с точки зрения того, **что можно и чего нельзя делать**.  
+Теперь самое время заглянуть под капот и поговорить о **памяти**.
 
-## Stack and heap
+## Стек и куча
 
-When discussing memory, you'll often hear people talk about the **stack** and the **heap**.\
-These are two different memory regions used by programs to store data.
+Когда речь заходит о памяти, часто упоминают два региона: **стек** и **кучу**.  
+Это разные области, в которых программы хранят данные.
 
-Let's start with the stack.
+Начнём со стека.
 
-## Stack
+## Стек
 
-The **stack** is a **LIFO** (Last In, First Out) data structure.\
-When you call a function, a new **stack frame** is added on top of the stack. That stack frame stores
-the function's arguments, local variables and a few "bookkeeping" values.\
-When the function returns, the stack frame is popped off the stack[^stack-overflow].
+**Стек** — это структура данных типа **LIFO** (Last In, First Out, «последним пришёл — первым ушёл»).  
+Когда вызывается функция, в стек добавляется новый **кадр стека** (*stack frame*).  
+В нём хранятся аргументы функции, локальные переменные и служебные данные.  
+Когда функция завершается, её кадр снимается со стека[^stack-overflow].
 
 ```text
 +-----------------+
@@ -39,34 +39,34 @@ When the function returns, the stack frame is popped off the stack[^stack-overfl
 +-----------------+
 ```
 
-From an operational point of view, stack allocation/de-allocation is **very fast**.\
-We are always pushing and popping data from the top of the stack, so we don't need to search for free memory.
-We also don't have to worry about fragmentation: the stack is a single contiguous block of memory.
+С точки зрения работы, выделение/освобождение памяти в стеке происходит **очень быстро**:  
+мы всегда кладём и снимаем данные с вершины стека, без поиска свободных блоков.  
+Также нет фрагментации: стек — это единый непрерывный кусок памяти.
 
 ### Rust
 
-Rust will often allocate data on the stack.\
-You have a `u32` input argument in a function? Those 32 bits will be on the stack.\
-You define a local variable of type `i64`? Those 64 bits will be on the stack.\
-It all works quite nicely because the size of those integers is known at compile time, therefore
-the compiled program knows how much space it needs to reserve on the stack for them.
+Rust часто размещает данные именно в стеке.  
+Есть аргумент функции типа `u32`? Эти 32 бита будут лежать в стеке.  
+Локальная переменная типа `i64`? Её 64 бита тоже окажутся в стеке.
+
+Это возможно потому, что размер целых чисел известен на этапе компиляции,  
+и программа заранее знает, сколько памяти зарезервировать.
 
 ### `std::mem::size_of`
 
-You can verify how much space a type would take on the stack
-using the [`std::mem::size_of`](https://doc.rust-lang.org/std/mem/fn.size_of.html) function.
+Можно проверить, сколько места занимает тип в стеке,  
+с помощью функции [`std::mem::size_of`](https://doc.rust-lang.org/std/mem/fn.size_of.html).
 
-For a `u8`, for example:
+Пример для `u8`:
 
 ```rust
-// We'll explain this funny-looking syntax (`::<u8>`) later on.
-// Ignore it for now.
+// Синтаксис `::<u8>` мы разберём позже.
+// Пока его можно игнорировать.
 assert_eq!(std::mem::size_of::<u8>(), 1);
 ```
 
-1 makes sense, because a `u8` is 8 bits long, or 1 byte.
+Результат равен 1, что логично: `u8` занимает 8 бит, то есть 1 байт.
 
-[^stack-overflow]: If you have nested function calls, each function pushes its data onto the stack when it's called but
-it doesn't pop it off until the innermost function returns.
-If you have too many nested function calls, you can run out of stack space—the stack is not infinite!
-That's called a [**stack overflow**](https://en.wikipedia.org/wiki/Stack_overflow).
+[^stack-overflow]: Если функции вызываются рекурсивно, каждая кладёт свои данные в стек и не снимает их,  
+пока не завершится внутренняя функция. Если таких вызовов слишком много, стек переполняется.  
+Это и называется [**stack overflow**](https://en.wikipedia.org/wiki/Stack_overflow).

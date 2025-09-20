@@ -1,10 +1,10 @@
-# Encapsulation
+# Инкапсуляция
 
-Now that we have a basic understanding of modules and visibility, let's circle back to **encapsulation**.\
-Encapsulation is the practice of hiding the internal representation of an object. It is most commonly
-used to enforce some **invariants** on the object's state.
+Теперь, когда у нас есть базовое понимание модулей и видимости, вернёмся к теме **инкапсуляции**.  
+Инкапсуляция — это практика сокрытия внутреннего представления объекта.  
+Чаще всего она используется для того, чтобы обеспечить соблюдение определённых **инвариантов** в состоянии объекта.
 
-Going back to our `Ticket` struct:
+Возьмём снова нашу структуру `Ticket`:
 
 ```rust
 struct Ticket {
@@ -14,20 +14,18 @@ struct Ticket {
 }
 ```
 
-If all fields are made public, there is no encapsulation.\
-You must assume that the fields can be modified at any time, set to any value that's allowed by
-their type. You can't rule out that a ticket might have an empty title or a status
-that doesn't make sense.
+Если все поля сделать публичными, инкапсуляции не будет.  
+Придётся исходить из того, что поля могут быть изменены в любой момент и на любые значения, которые допускает их тип.  
+В итоге нельзя исключить появление тикета с пустым заголовком или нелепым статусом.
 
-To enforce stricter rules, we must keep the fields private[^newtype].
-We can then provide public methods to interact with a `Ticket` instance.
-Those public methods will have the responsibility of upholding our invariants (e.g. a title must not be empty).
+Чтобы наложить более строгие правила, нужно оставить поля приватными[^newtype].  
+Тогда мы сможем предоставить публичные методы для работы с экземпляром `Ticket`.  
+Эти методы будут отвечать за поддержание инвариантов (например, заголовок не должен быть пустым).
 
-If at least one field is private it is no longer possible to create a `Ticket` instance directly using the struct
-instantiation syntax:
+Если хотя бы одно поле приватное, создать `Ticket` напрямую через синтаксис инициализации структуры больше нельзя:
 
 ```rust
-// This won't work!
+// Так не сработает!
 let ticket = Ticket {
     title: "Build a ticket system".into(),
     description: "A Kanban board".into(),
@@ -35,25 +33,26 @@ let ticket = Ticket {
 };
 ```
 
-You've seen this in action in the previous exercise on visibility.\
-We now need to provide one or more public **constructors**—i.e. static methods or functions that can be used
-from outside the module to create a new instance of the struct.\
-Luckily enough we already have one: `Ticket::new`, as implemented in [a previous exercise](02_validation.md).
+Ты уже видел это в действии в предыдущем упражнении про видимость.  
+Теперь нужно предоставить один или несколько публичных **конструкторов** — статических методов или функций,  
+с помощью которых можно создать новый экземпляр структуры снаружи модуля.
 
-## Accessor methods
+К счастью, у нас уже есть такой метод: `Ticket::new`, реализованный в [предыдущем упражнении](02_validation.md).
 
-In summary:
+## Методы-доступы
 
-- All `Ticket` fields are private
-- We provide a public constructor, `Ticket::new`, that enforces our validation rules on creation
+Итак:
 
-That's a good start, but it's not enough: apart from creating a `Ticket`, we also need to interact with it.
-But how can we access the fields if they're private?
+- Все поля `Ticket` приватные
+- Мы предоставляем публичный конструктор `Ticket::new`, который проверяет данные при создании
 
-We need to provide **accessor methods**.\
-Accessor methods are public methods that allow you to read the value of a private field (or fields) of a struct.
+Это хороший старт, но недостаточный: помимо создания тикета, нам нужно с ним взаимодействовать.  
+Но как получить доступ к полям, если они приватные?
 
-Rust doesn't have a built-in way to generate accessor methods for you, like some other languages do.
-You have to write them yourself—they're just regular methods.
+Для этого существуют **методы-доступы** (*accessor methods*).  
+Это публичные методы, позволяющие прочитать значение приватного поля (или полей) структуры.
 
-[^newtype]: Or refine their type, a technique we'll explore [later on](../05_ticket_v2/15_outro.md).
+В отличие от некоторых других языков, Rust не умеет генерировать методы-доступы автоматически.  
+Их придётся писать вручную — но по сути это самые обычные методы.
+
+[^newtype]: Или уточнять типы полей — технику мы рассмотрим [позже](../05_ticket_v2/15_outro.md).

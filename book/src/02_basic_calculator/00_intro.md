@@ -1,16 +1,15 @@
-# A Basic Calculator
+# Базовый калькулятор
 
-In this chapter we'll learn how to use Rust as a **calculator**.\
-It might not sound like much, but it'll give us a chance to cover a lot of Rust's basics, such as:
+В этой главе мы научимся использовать Rust как **калькулятор**.  
+Возможно, это звучит не слишком впечатляюще, но такой подход даст нам возможность разобрать множество основ Rust, включая:
 
-- How to define and call functions
-- How to declare and use variables
-- Primitive types (integers and booleans)
-- Arithmetic operators (including overflow and underflow behavior)
-- Comparison operators
-- Control flow
-- Panics
+- как определять и вызывать функции
+- как объявлять и использовать переменные
+- примитивные типы (целые числа и булевы значения)
+- арифметические операторы (включая поведение при переполнении и недополнении)
+- операторы сравнения
+- управляющие конструкции
+- паники
 
-Nailing the basics with a few exercises will get the language flowing under your fingers.
-When we move on to more complex topics, such as traits and ownership, you'll be able to focus on the new concepts
-without getting bogged down by the syntax or other trivial details.
+Закрепив основы на нескольких упражнениях, ты начнёшь чувствовать язык «на кончиках пальцев».  
+Когда мы перейдём к более сложным темам, таким как трейты и владение, ты сможешь сосредоточиться на новых концепциях, не спотыкаясь о синтаксис или мелкие детали.

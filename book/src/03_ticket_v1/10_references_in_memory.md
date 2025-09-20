@@ -1,26 +1,27 @@
-# References
+# Ссылки (References)
 
-What about references, like `&String` or `&mut String`? How are they represented in memory?
+А как насчёт ссылок вроде `&String` или `&mut String`?  
+Как они представлены в памяти?
 
-Most references[^fat] in Rust are represented, in memory, as a pointer to a memory location.\
-It follows that their size is the same as the size of a pointer, a `usize`.
+Большинство ссылок[^fat] в Rust в памяти представляют собой обычный указатель на область памяти.  
+Отсюда их размер совпадает с размером указателя, то есть `usize`.
 
-You can verify this using `std::mem::size_of`:
+Это можно проверить с помощью `std::mem::size_of`:
 
 ```rust
 assert_eq!(std::mem::size_of::<&String>(), 8);
 assert_eq!(std::mem::size_of::<&mut String>(), 8);
 ```
 
-A `&String`, in particular, is a pointer to the memory location where the `String`'s metadata is stored.\
-If you run this snippet:
+Например, `&String` — это указатель на место в памяти, где хранится метадата строки `String`.  
+Если выполнить этот код:
 
 ```rust
 let s = String::from("Hey");
 let r = &s;
 ```
 
-you'll get something like this in memory:
+В памяти получится примерно следующее:
 
 ```
            --------------------------------------
@@ -37,14 +38,15 @@ Heap   | H | e | y | ? | ? |
        +---+---+---+---+---+
 ```
 
-It's a pointer to a pointer to the heap-allocated data, if you will.
-The same goes for `&mut String`.
+Если угодно, это «указатель на указатель» к данным, выделенным в куче.  
+То же самое относится и к `&mut String`.
 
-## Not all pointers point to the heap
+## Не все указатели указывают на кучу
 
-The example above should clarify one thing: not all pointers point to the heap.\
-They just point to a memory location, which _may_ be on the heap, but doesn't have to be.
+Пример выше подчёркивает важный момент: не все указатели ссылаются именно на кучу.  
+Они просто указывают на некоторую область памяти, которая _может_ находиться в куче,  
+но вовсе не обязана.
 
-[^fat]: [Later in the course](../04_traits/06_str_slice.md) we'll talk about **fat pointers**,
-i.e. pointers with additional metadata. As the name implies, they are larger than
-the pointers we discussed in this chapter, also known as **thin pointers**.
+[^fat]: [Позже в курсе](../04_traits/06_str_slice.md) мы поговорим о **толстых указателях** (*fat pointers*) —  
+это указатели с дополнительной метаинформацией. Как ясно из названия,  
+они больше по размеру, чем рассмотренные здесь **тонкие указатели** (*thin pointers*).

@@ -1,70 +1,64 @@
-# Conversions, pt. 1
+# Преобразования, часть 1
 
-We've repeated over and over again that Rust won't perform
-implicit type conversions for integers.\
-How do you perform _explicit_ conversions then?
+Мы много раз повторяли: Rust не выполняет неявные преобразования типов для целых чисел.  
+А как же тогда делать _явные_ преобразования?
 
 ## `as`
 
-You can use the `as` operator to convert between integer types.\
-`as` conversions are **infallible**.
+Для преобразования между целыми типами можно использовать оператор `as`.  
+Такие преобразования считаются **безошибочными** (*infallible*).
 
-For example:
+Пример:
 
 ```rust
 let a: u32 = 10;
 
-// Cast `a` into the `u64` type
+// Преобразуем `a` в тип `u64`
 let b = a as u64;
 
-// You can use `_` as the target type
-// if it can be correctly inferred 
-// by the compiler. For example:
+// Можно использовать `_` как целевой тип,
+// если компилятор сможет его корректно вывести
 let c: u64 = a as _;
 ```
 
-The semantics of this conversion are what you expect: all `u32` values are valid `u64`
-values.
+Семантика здесь ожидаемая: все значения `u32` являются корректными значениями для `u64`.
 
-### Truncation
+### Усечение (truncation)
 
-Things get more interesting if we go in the opposite direction:
+Интереснее становится, если двигаться в обратном направлении:
 
 ```rust
-// A number that's too big 
-// to fit into a `u8`
+// Число, слишком большое для `u8`
 let a: u16 = 255 + 1;
 let b = a as u8;
 ```
 
-This program will run without issues, because `as` conversions are infallible.
-But what is the value of `b`?
-When going from a larger integer type to a smaller, the Rust compiler will perform
-a **truncation**.
+Программа выполнится без ошибок, потому что преобразования через `as` всегда безошибочны.  
+Но чему равно `b`?  
+При переходе от большего типа к меньшему компилятор выполнит **усечение**.
 
-To understand what happens, let's start by looking at how `256u16` is
-represented in memory, as a sequence of bits:
+Посмотрим, как представлено в памяти число `256u16`:
 
 ```text
  0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 0
 |               |               |
 +---------------+---------------+
-  First 8 bits    Last 8 bits
+   Первые 8 бит    Последние 8 бит
 ```
 
-When converting to a `u8`, the Rust compiler will keep the last 8 bits of a `u16`
-memory representation:
+При преобразовании в `u8` компилятор сохранит только последние 8 бит:
 
 ```text
- 0 0 0 0 0 0 0 0 
+ 0 0 0 0 0 0 0 0
 |               |
 +---------------+
-  Last 8 bits
+   Последние 8 бит
 ```
 
-Hence `256 as u8` is equal to `0`. That's... not ideal, in most scenarios.\
-In fact, the Rust compiler will actively try to stop you if it sees you trying
-to cast a literal value which will result in a truncation:
+В итоге `256 as u8` равно `0`.  
+Что, мягко говоря, далеко не всегда желаемое поведение.
+
+Более того, компилятор Rust активно старается отловить такие случаи при работе с литералами:
 
 ```text
 error: literal out of range for `i8`
@@ -78,25 +72,25 @@ error: literal out of range for `i8`
   = note: `#[deny(overflowing_literals)]` on by default
 ```
 
-### Recommendation
+### Рекомендации
 
-As a rule of thumb, be quite careful with `as` casting.\
-Use it _exclusively_ for going from a smaller type to a larger type.
-To convert from a larger to smaller integer type, rely on the
-[_fallible_ conversion machinery](../05_ticket_v2/13_try_from.md) that we'll
-explore later in the course.
+Общее правило: будь очень осторожен с приведением типов через `as`.  
+Используй его _только_ для преобразования от меньшего типа к большему.
 
-### Limitations
+Для перехода от большего к меньшему полагайся на [_ошибочные_ преобразования](../05_ticket_v2/13_try_from.md),  
+которые мы разберём позже.
 
-Surprising behaviour is not the only downside of `as` casting.
-It is also fairly limited: you can only rely on `as` casting
-for primitive types and a few other special cases.\
-When working with composite types, you'll have to rely on
-different conversion mechanisms ([fallible](../05_ticket_v2/13_try_from.md)
-and [infallible](../04_traits/09_from.md)), which we'll explore later on.
+### Ограничения
 
-## Further reading
+Неожиданное поведение — не единственный минус `as`.  
+Он ещё и довольно ограничен: работает только с примитивными типами и несколькими спецслучаями.
 
-- Check out [Rust's official reference](https://doc.rust-lang.org/reference/expressions/operator-expr.html#numeric-cast)
-  to learn the precise behaviour of `as` casting for each source/target combination,
-  as well as the exhaustive list of allowed conversions.
+Для составных типов придётся использовать другие механизмы преобразований:  
+[ошибочные](../05_ticket_v2/13_try_from.md) и [безошибочные](../04_traits/09_from.md).  
+Мы разберём их позднее.
+
+## Дополнительные материалы
+
+- [Официальная спецификация Rust](https://doc.rust-lang.org/reference/expressions/operator-expr.html#numeric-cast)  
+  с подробным описанием поведения `as` для каждой пары исходного и целевого типов,  
+  а также полным списком допустимых преобразований.

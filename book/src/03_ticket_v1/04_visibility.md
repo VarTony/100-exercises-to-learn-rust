@@ -1,38 +1,34 @@
-# Visibility
+# Видимость
 
-When you start breaking down your code into multiple modules, you need to start thinking about **visibility**.
-Visibility determines which regions of your code (or other people's code) can access a given entity,
-be it a struct, a function, a field, etc.
+Когда ты начинаешь разбивать код на несколько модулей, нужно задуматься о **видимости**.  
+Видимость определяет, какие части твоего кода (или чужого кода) могут получить доступ к определённой сущности — будь то структура, функция, поле и т. д.
 
-## Private by default
+## По умолчанию — приватно
 
-By default, everything in Rust is **private**.\
-A private entity can only be accessed:
+В Rust всё по умолчанию **приватно**.  
+Приватная сущность доступна только:
 
-1. within the same module where it's defined, or
-2. by one of its submodules
+1. в том же модуле, где она определена, или
+2. в одном из его подмодулей
 
-We've used this extensively in the previous exercises:
+Мы уже активно пользовались этим в прошлых упражнениях:
 
-- `create_todo_ticket` worked (once you added a `use` statement) because `helpers` is a submodule of the crate root,
-  where `Ticket` is defined. Therefore, `create_todo_ticket` can access `Ticket` without any issues even
-  though `Ticket` is private.
-- All our unit tests are defined in a submodule of the code they're testing, so they can access everything without
-  restrictions.
+- `create_todo_ticket` работала (после добавления `use`), потому что `helpers` — это подмодуль корня crate, где определён `Ticket`.  
+  Поэтому `create_todo_ticket` может обращаться к `Ticket`, даже если он приватный.
+- Все юнит-тесты определяются в подмодулях тестируемого кода, поэтому они имеют доступ ко всему без ограничений.
 
-## Visibility modifiers
+## Модификаторы видимости
 
-You can modify the default visibility of an entity using a **visibility modifier**.\
-Some common visibility modifiers are:
+Ты можешь изменить видимость сущности с помощью **модификаторов видимости**.  
+Некоторые из них:
 
-- `pub`: makes the entity **public**, i.e. accessible from outside the module where it's defined, potentially from
-  other crates.
-- `pub(crate)`: makes the entity public within the same **crate**, but not outside of it.
-- `pub(super)`: makes the entity public within the parent module.
-- `pub(in path::to::module)`: makes the entity public within the specified module.
+- `pub`: делает сущность **публичной**, доступной за пределами модуля, в том числе из других crate.
+- `pub(crate)`: делает сущность публичной в пределах текущего **crate**, но не за его пределами.
+- `pub(super)`: делает сущность публичной для родительского модуля.
+- `pub(in path::to::module)`: делает сущность публичной в указанном модуле.
 
-You can use these modifiers on modules, structs, functions, fields, etc.
-For example:
+Эти модификаторы можно применять к модулям, структурам, функциям, полям и т. д.  
+Например:
 
 ```rust
 pub struct Configuration {
@@ -41,5 +37,5 @@ pub struct Configuration {
 }
 ```
 
-`Configuration` is public, but you can only access the `version` field from within the same crate.
-The `active` field, instead, is private and can only be accessed from within the same module or one of its submodules.
+Здесь `Configuration` публична, но поле `version` доступно только внутри этого же crate.  
+Поле `active` остаётся приватным и доступно лишь внутри того же модуля или его подмодулей.
