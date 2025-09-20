@@ -1,20 +1,19 @@
-# Traits
+# Трейты
 
-In the previous chapter we covered the basics of Rust's type and ownership system.\
-It's time to dig deeper: we'll explore **traits**, Rust's take on interfaces.
+В предыдущей главе мы рассмотрели основы системы типов и владения в Rust.  
+Теперь пора копнуть глубже: познакомимся с **трейтом** — вариантом интерфейсов в Rust.
 
-Once you learn about traits, you'll start seeing their fingerprints all over the place.\
-In fact, you've already seen traits in action throughout the previous chapter, e.g. `.into()` invocations as well
-as operators like `==` and `+`.
+Когда ты разберёшься с трейтом, начнёшь замечать их «отпечатки» повсюду.  
+На самом деле ты уже видел трейты в деле в прошлой главе — например, при вызовах `.into()`, а также в операторах вроде `==` и `+`.
 
-On top of traits as a concept, we'll also cover some of the key traits that are defined in Rust's standard library:
+Помимо самого понятия трейта, мы разберём и несколько ключевых трейтов из стандартной библиотеки Rust:
 
-- Operator traits (e.g. `Add`, `Sub`, `PartialEq`, etc.)
-- `From` and `Into`, for infallible conversions
-- `Clone` and `Copy`, for copying values
-- `Deref` and deref coercion
-- `Sized`, to mark types with a known size
-- `Drop`, for custom cleanup logic
+- Трейты операторов (например, `Add`, `Sub`, `PartialEq` и др.)
+- `From` и `Into` — для безошибочных преобразований
+- `Clone` и `Copy` — для копирования значений
+- `Deref` и *deref coercion*
+- `Sized` — для типов с известным размером
+- `Drop` — для своей логики освобождения ресурсов
 
-Since we'll be talking about conversions, we'll seize the opportunity to plug some of the "knowledge gaps"
-from the previous chapter—e.g. what is `"A title"`, exactly? Time to learn more about slices too!
+Так как мы будем говорить о преобразованиях, заодно восполним некоторые «пробелы» из прошлой главы — например, разберёмся, что именно такое `"A title"`.  
+Самое время узнать больше о срезах!

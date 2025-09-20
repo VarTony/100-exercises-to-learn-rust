@@ -1,32 +1,36 @@
-# String slices
+# Срезы строк (String slices)
 
-Throughout the previous chapters you've seen quite a few **string literals** being used in the code,
-like `"To-Do"` or `"A ticket description"`.
-They were always followed by a call to `.to_string()` or `.into()`. It's time to understand why!
+В предыдущих главах ты уже встречал много **строковых литералов** в коде,  
+например `"To-Do"` или `"A ticket description"`.  
+Они всегда сопровождались вызовом `.to_string()` или `.into()`.  
+Пора разобраться, почему так!
 
-## String literals
+---
 
-You define a string literal by enclosing the raw text in double quotes:
+## Строковые литералы
+
+Строковый литерал задаётся текстом в двойных кавычках:
 
 ```rust
 let s = "Hello, world!";
 ```
 
-The type of `s` is `&str`, a **reference to a string slice**.
+Тип `s` — это `&str`, то есть **ссылка на срез строки**.
 
-## Memory layout
+---
 
-`&str` and `String` are different types—they're not interchangeable.\
-Let's recall the memory layout of a `String` from our
-[previous exploration](../03_ticket_v1/09_heap.md).
-If we run:
+## Размещение в памяти
+
+`&str` и `String` — это разные типы, они не взаимозаменяемы.  
+Вспомним, как устроен в памяти `String`, из [прошлой главы](../03_ticket_v1/09_heap.md).  
+Если выполнить:
 
 ```rust
 let mut s = String::with_capacity(5);
 s.push_str("Hello");
 ```
 
-we'll get this scenario in memory:
+мы получим такую картину в памяти:
 
 ```text
       +---------+--------+----------+
@@ -41,8 +45,8 @@ Heap:  | H | e | l | l | o |
        +---+---+---+---+---+
 ```
 
-If you remember, we've [also examined](../03_ticket_v1/10_references_in_memory.md)
-how a `&String` is laid out in memory:
+Если помнишь, мы [также рассматривали](../03_ticket_v1/10_references_in_memory.md),
+как в памяти выглядит `&String`:
 
 ```text
      --------------------------------------
@@ -59,25 +63,27 @@ how a `&String` is laid out in memory:
    +---+---+---+---+---+
 ```
 
-`&String` points to the memory location where the `String`'s metadata is stored.\
-If we follow the pointer, we get to the heap-allocated data. In particular, we get to the first byte of the string, `H`.
+`&String` указывает на место в памяти, где хранится метадата `String`.  
+Если пройти по указателю, мы попадём в данные на куче — в частности, к первому байту строки `H`.
 
-What if we wanted a type that represents a **substring** of `s`? E.g. `ello` in `Hello`?
+А что если нам нужен тип, который будет представлять **подстроку** из `s`? Например, `ello` в `Hello`?
 
-## String slices
+---
 
-A `&str` is a **view** into a string, a **reference** to a sequence of UTF-8 bytes stored elsewhere.
-You can, for example, create a `&str` from a `String` like this:
+## Срезы строк
+
+`&str` — это **представление** строки, **ссылка** на последовательность байтов UTF-8, хранящихся где-то ещё.  
+Например, мы можем создать `&str` из `String` так:
 
 ```rust
 let mut s = String::with_capacity(5);
 s.push_str("Hello");
-// Create a string slice reference from the `String`, 
-// skipping the first byte.
+// Создаём срез строки из `String`,
+// пропуская первый байт.
 let slice: &str = &s[1..];
 ```
 
-In memory, it'd look like this:
+В памяти это будет выглядеть так:
 
 ```text
                     s                              slice
@@ -96,22 +102,22 @@ Heap:    | H | e | l | l | o |                  |
                +--------------------------------+
 ```
 
-`slice` stores two pieces of information on the stack:
+`slice` хранит на стеке два значения:
 
-- A pointer to the first byte of the slice.
-- The length of the slice.
+- Указатель на первый байт среза.
+- Длину среза.
 
-`slice` doesn't own the data, it just points to it: it's a **reference** to the `String`'s heap-allocated data.\
-When `slice` is dropped, the heap-allocated data won't be deallocated, because it's still owned by `s`.
-That's why `slice` doesn't have a `capacity` field: it doesn't own the data, so it doesn't need to know how much
-space it was allocated for it; it only cares about the data it references.
+`slice` не владеет данными, а лишь ссылается на них: это **ссылка** на данные в куче, принадлежащие `String`.  
+Поэтому при удалении `slice` данные из кучи не освобождаются — ими всё ещё владеет `s`.  
+Вот почему у `slice` нет поля `capacity`: он не владеет данными, ему важно знать только их адрес и длину.
+
+---
 
 ## `&str` vs `&String`
 
-As a rule of thumb, use `&str` rather than `&String` whenever you need a reference to textual data.\
-`&str` is more flexible and generally considered more idiomatic in Rust code.
+Как правило, используй `&str` вместо `&String`, когда нужна ссылка на текстовые данные.  
+`&str` более гибкий и считается более идиоматичным в Rust-коде.
 
-If a method returns a `&String`, you're promising that there is heap-allocated UTF-8 text somewhere that
-**matches exactly** the one you're returning a reference to.\
-If a method returns a `&str`, instead, you have a lot more freedom: you're just saying that _somewhere_ there's a
-bunch of text data and that a subset of it matches what you need, therefore you're returning a reference to it.
+Если метод возвращает `&String`, ты обещаешь, что где-то в куче лежит UTF-8 строка, которая **точно совпадает** с возвращаемой ссылкой.  
+Если метод возвращает `&str`, у тебя намного больше свободы: ты лишь говоришь, что _где-то_ есть данные текста, и часть из них соответствует нужному куску, поэтому ты возвращаешь на него ссылку.
+

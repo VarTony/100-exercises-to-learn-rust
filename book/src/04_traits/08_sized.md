@@ -1,22 +1,19 @@
 # `Sized`
 
-There's more to `&str` than meets the eye, even after having
-investigated deref coercion.\
-From our previous [discussion on memory layouts](../03_ticket_v1/10_references_in_memory.md),
-it would have been reasonable to expect `&str` to be represented as a single `usize` on
-the stack, a pointer. That's not the case though. `&str` stores some **metadata** next
-to the pointer: the length of the slice it points to. Going back to the example from
-[a previous section](06_str_slice.md):
+В `&str` скрыто больше, чем кажется на первый взгляд, даже если учесть deref coercion.  
+Из нашей [дискуссии о размещении в памяти](../03_ticket_v1/10_references_in_memory.md) можно было бы ожидать, что `&str` представляется одним `usize` на стеке — указателем.  
+Но это не так. `&str` хранит дополнительные **метаданные** рядом с указателем: длину среза, на который он указывает.  
+Вернёмся к примеру из [предыдущего раздела](06_str_slice.md):
 
 ```rust
 let mut s = String::with_capacity(5);
 s.push_str("Hello");
-// Create a string slice reference from the `String`, 
-// skipping the first byte.
+// Создаём ссылку-срез строки из `String`,
+// пропуская первый байт.
 let slice: &str = &s[1..];
 ```
 
-In memory, we get:
+В памяти это выглядит так:
 
 ```text
                     s                              slice
@@ -35,46 +32,54 @@ Heap:    | H | e | l | l | o |                  |
                +--------------------------------+
 ```
 
-What's going on?
+Что тут происходит?
 
-## Dynamically sized types
+---
 
-`str` is a **dynamically sized type** (DST).\
-A DST is a type whose size is not known at compile time. Whenever you have a
-reference to a DST, like `&str`, it has to include additional
-information about the data it points to. It is a **fat pointer**.\
-In the case of `&str`, it stores the length of the slice it points to.
-We'll see more examples of DSTs in the rest of the course.
+## Динамически размерные типы
 
-## The `Sized` trait
+`str` — это **динамически размерный тип** (DST).  
+DST — это тип, чей размер неизвестен на этапе компиляции.  
+Когда у тебя есть ссылка на DST, например `&str`, она обязана включать дополнительную информацию о данных, на которые указывает. Это называется **толстый указатель (fat pointer)**.
 
-Rust's `std` library defines a trait called `Sized`.
+В случае `&str` он хранит длину среза, на который указывает.  
+Другие примеры DST мы ещё увидим позже в курсе.
+
+---
+
+## Трейт `Sized`
+
+В библиотеке `std` определён трейт `Sized`:
 
 ```rust
 pub trait Sized {
-    // This is an empty trait, no methods to implement.
+    // Пустой трейт, не содержит методов.
 }
 ```
 
-A type is `Sized` if its size is known at compile time. In other words, it's not a DST.
+Тип является `Sized`, если его размер известен во время компиляции. Иными словами, это не DST.
 
-### Marker traits
+---
 
-`Sized` is your first example of a **marker trait**.\
-A marker trait is a trait that doesn't require any methods to be implemented. It doesn't define any behavior.
-It only serves to **mark** a type as having certain properties.
-The mark is then leveraged by the compiler to enable certain behaviors or optimizations.
+### Маркерные трейты
 
-### Auto traits
+`Sized` — это первый пример **маркерного трейта**.  
+Маркерный трейт не требует реализации методов. Он не определяет поведения.  
+Он служит только для того, чтобы **пометить** тип определённым свойством.  
+Затем компилятор использует эту метку, чтобы включать определённые возможности или оптимизации.
 
-In particular, `Sized` is also an **auto trait**.\
-You don't need to implement it explicitly; the compiler implements it automatically for you
-based on the type's definition.
+---
 
-### Examples
+### Автотрейты
 
-All the types we've seen so far are `Sized`: `u32`, `String`, `bool`, etc.
+В частности, `Sized` является ещё и **автотрейтом**.  
+Тебе не нужно реализовывать его явно: компилятор делает это автоматически, исходя из определения типа.
 
-`str`, as we just saw, is not `Sized`.\
-`&str` is `Sized` though! We know its size at compile time: two `usize`s, one for the pointer
-and one for the length.
+---
+
+### Примеры
+
+Все типы, которые мы рассматривали до сих пор, являются `Sized`: `u32`, `String`, `bool` и т.д.
+
+А вот `str`, как мы только что увидели, — не `Sized`.  
+Зато `&str` — это `Sized`! Его размер известен во время компиляции: два `usize` — один для указателя и один для длины.

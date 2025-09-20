@@ -1,61 +1,64 @@
-# Trait bounds
+# Ограничения трейтов (Trait bounds)
 
-We've seen two use cases for traits so far:
+Мы уже видели два применения трейтов:
 
-- Unlocking "built-in" behaviour (e.g. operator overloading)
-- Adding new behaviour to existing types (i.e. extension traits)
+- Разблокировка «встроенного» поведения (например, перегрузка операторов)
+- Добавление нового поведения к существующим типам (так называемые *extension traits*)
 
-There's a third use case: **generic programming**.
+Есть и третий случай: **обобщённое программирование**.
 
-## The problem
+---
 
-All our functions and methods, so far, have been working with **concrete types**.\
-Code that operates on concrete types is usually straightforward to write and understand. But it's also
-limited in its reusability.\
-Let's imagine, for example, that we want to write a function that returns `true` if an integer is even.
-Working with concrete types, we'd have to write a separate function for each integer type we want to
-support:
+## Проблема
+
+Все наши функции и методы до сих пор работали с **конкретными типами**.  
+Код, работающий с конкретными типами, обычно прост для написания и понимания. Но его повторное использование ограничено.
+
+Представим, что мы хотим написать функцию, которая возвращает `true`, если число чётное.  
+Работая с конкретными типами, мы вынуждены писать отдельную функцию для каждого целочисленного типа:
 
 ```rust
 fn is_even_i32(n: i32) -> bool {
-    n % 2 == 0
+n % 2 == 0
 }
 
 fn is_even_i64(n: i64) -> bool {
-    n % 2 == 0
+n % 2 == 0
 }
 
-// Etc.
+// И так далее.
 ```
 
-Alternatively, we could write a single extension trait and then different implementations for each integer type:
+Или можно написать один расширяющий трейт и затем разные реализации для каждого целого типа:
 
 ```rust
 trait IsEven {
-    fn is_even(&self) -> bool;
+fn is_even(&self) -> bool;
 }
 
 impl IsEven for i32 {
-    fn is_even(&self) -> bool {
-        self % 2 == 0
-    }
+fn is_even(&self) -> bool {
+self % 2 == 0
+}
 }
 
 impl IsEven for i64 {
-    fn is_even(&self) -> bool {
-        self % 2 == 0
-    }
+fn is_even(&self) -> bool {
+self % 2 == 0
+}
 }
 
-// Etc.
+// И так далее.
 ```
 
-The duplication remains.
+Но дублирование остаётся.
 
-## Generic programming
+---
 
-We can do better using **generics**.\
-Generics allow us to write code that works with a **type parameter** instead of a concrete type:
+## Обобщённое программирование
+
+Можно поступить лучше, используя **дженерики**.  
+Дженерики позволяют писать код, который работает с **параметром типа**, а не с конкретным типом:
 
 ```rust
 fn print_if_even<T>(n: T)
@@ -68,20 +71,22 @@ where
 }
 ```
 
-`print_if_even` is a **generic function**.\
-It isn't tied to a specific input type. Instead, it works with any type `T` that:
+`print_if_even` — это **обобщённая функция**.  
+Она не привязана к конкретному типу на входе. Вместо этого она работает с любым типом `T`, который:
 
-- Implements the `IsEven` trait.
-- Implements the `Debug` trait.
+- реализует трейт `IsEven`;
+- реализует трейт `Debug`.
 
-This contract is expressed with a **trait bound**: `T: IsEven + Debug`.\
-The `+` symbol is used to require that `T` implements multiple traits. `T: IsEven + Debug` is equivalent to
-"where `T` implements `IsEven` **and** `Debug`".
+Этот контракт выражен через **ограничение трейта**: `T: IsEven + Debug`.  
+Символ `+` используется, чтобы потребовать от `T` реализацию нескольких трейтов.  
+`T: IsEven + Debug` эквивалентно «где `T` реализует и `IsEven`, и `Debug`».
 
-## Trait bounds
+---
 
-What purpose do trait bounds serve in `print_if_even`?\
-To find out, let's try to remove them:
+## Ограничения трейтов
+
+Какую роль играют ограничения трейтов в `print_if_even`?  
+Чтобы понять, попробуем их убрать:
 
 ```rust
 fn print_if_even<T>(n: T) {
@@ -91,69 +96,74 @@ fn print_if_even<T>(n: T) {
 }
 ```
 
-This code won't compile:
+Этот код не скомпилируется:
 
 ```text
-error[E0599]: no method named `is_even` found for type parameter `T` 
-              in the current scope
- --> src/lib.rs:2:10
-  |
+error[E0599]: no method named `is_even` found for type parameter `T`
+in the current scope
+--> src/lib.rs:2:10
+|
 1 | fn print_if_even<T>(n: T) {
-  |                  - method `is_even` not found 
-  |                    for this type parameter
+|                  - method `is_even` not found
+|                    for this type parameter
 2 |     if n.is_even() {
-  |          ^^^^^^^ method not found in `T`
+|          ^^^^^^^ method not found in `T`
 
 error[E0277]: `T` doesn't implement `Debug`
- --> src/lib.rs:3:19
-  |
+--> src/lib.rs:3:19
+|
 3 |         println!("{n:?} is even");
-  |                   ^^^^^ 
-  |   `T` cannot be formatted using `{:?}` because 
-  |         it doesn't implement `Debug`
-  |
+|                   ^^^^^
+|   `T` cannot be formatted using `{:?}` because
+|         it doesn't implement `Debug`
+|
 help: consider restricting type parameter `T`
-  |
+|
 1 | fn print_if_even<T: std::fmt::Debug>(n: T) {
-  |                   +++++++++++++++++
+|                   +++++++++++++++++
 ```
 
-Without trait bounds, the compiler doesn't know what `T` **can do**.\
-It doesn't know that `T` has an `is_even` method, and it doesn't know how to format `T` for printing.
-From the compiler point of view, a bare `T` has no behaviour at all.\
-Trait bounds restrict the set of types that can be used by ensuring that the behaviour required by the function
-body is present.
+Без ограничений компилятор не знает, **что умеет `T`**.  
+Он не знает, что у `T` есть метод `is_even`, и не понимает, как форматировать `T` для печати.  
+С точки зрения компилятора «голый» `T` вообще лишён какого-либо поведения.
 
-## Syntax: inlining trait bounds
+Ограничения трейтов ограничивают множество типов, которые могут быть использованы, гарантируя, что поведение, необходимое для тела функции, действительно существует.
 
-All the examples above used a **`where` clause** to specify trait bounds:
+---
+
+## Синтаксис: встраивание ограничений
+
+Во всех примерах выше использовалась конструкция **`where`** для задания ограничений:
 
 ```rust
 fn print_if_even<T>(n: T)
 where
     T: IsEven + Debug
 //  ^^^^^^^^^^^^^^^^^
-//  This is a `where` clause
+//  Это предложение `where`
 {
     // [...]
 }
 ```
 
-If the trait bounds are simple, you can **inline** them directly next to the type parameter:
+Если ограничения простые, их можно **встроить** прямо рядом с параметром типа:
 
 ```rust
 fn print_if_even<T: IsEven + Debug>(n: T) {
     //           ^^^^^^^^^^^^^^^^^
-    //           This is an inline trait bound
+    //           Это встроенное ограничение трейта
     // [...]
 }
 ```
 
-## Syntax: meaningful names
+---
 
-In the examples above, we used `T` as the type parameter name. This is a common convention when a function has
-only one type parameter.\
-Nothing stops you from using a more meaningful name, though:
+## Синтаксис: осмысленные имена
+
+В приведённых примерах мы использовали `T` как имя параметра типа.  
+Это распространённая практика, когда у функции всего один параметр типа.
+
+Но ничто не мешает использовать более осмысленные имена:
 
 ```rust
 fn print_if_even<Number: IsEven + Debug>(n: Number) {
@@ -161,16 +171,25 @@ fn print_if_even<Number: IsEven + Debug>(n: Number) {
 }
 ```
 
-It is actually **desirable** to use meaningful names when there are multiple type parameters at play or when the name
-`T` doesn't convey enough information about the type's role in the function.
-Maximize clarity and readability when naming type parameters, just as you would with variables or function parameters.
-Follow Rust's conventions, though: use [upper camel case for type parameter names](https://rust-lang.github.io/api-guidelines/naming.html#casing-conforms-to-rfc-430-c-case).
+На самом деле это даже **желательно**, если параметров типа несколько, либо когда `T` не даёт достаточно информации о роли типа в функции.
 
-## The function signature is king
+Старайтесь максимизировать ясность и читаемость при выборе имён параметров типов, так же как для переменных или параметров функций.  
+Следуйте конвенциям Rust: используйте [UpperCamelCase для параметров типов](https://rust-lang.github.io/api-guidelines/naming.html#casing-conforms-to-rfc-430-c-case).
 
-You may wonder why we need trait bounds at all. Can't the compiler infer the required traits from the function's body?\
-It could, but it won't.\
-The rationale is the same as for [explicit type annotations on function parameters](../02_basic_calculator/02_variables.md#function-arguments-are-variables):
-each function signature is a contract between the caller and the callee, and the terms must be explicitly stated.
-This allows for better error messages, better documentation, less unintentional breakages across versions,
-and faster compilation times.
+---
+
+## Сигнатура функции — главное
+
+Можно спросить: а зачем вообще нужны ограничения трейтов? Разве компилятор не может вывести требуемые трейты из тела функции?
+
+Может, но не будет.
+
+Логика та же, что и для [явных аннотаций типов у аргументов функций](../02_basic_calculator/02_variables.md#function-arguments-are-variables):  
+каждая сигнатура функции — это контракт между вызывающим и вызываемым кодом, и условия должны быть указаны явно.
+
+Это обеспечивает:
+
+- более понятные сообщения об ошибках,
+- лучшую документацию,
+- меньше случайных поломок между версиями,
+- более быстрое время компиляции.  

@@ -1,7 +1,7 @@
-# Implementing traits
+# Реализация трейтов
 
-When a type is defined in another crate (e.g. `u32`, from Rust's standard library), you
-can't directly define new methods for it. If you try:
+Когда тип определён в другом крейте (например, `u32` из стандартной библиотеки Rust),  
+нельзя напрямую определить для него новые методы. Если попробовать:
 
 ```rust
 impl u32 {
@@ -11,7 +11,7 @@ impl u32 {
 }
 ```
 
-the compiler will complain:
+Компилятор пожалуется:
 
 ```text
 error[E0390]: cannot define inherent `impl` for primitive types
@@ -22,53 +22,52 @@ error[E0390]: cannot define inherent `impl` for primitive types
   = help: consider using an extension trait instead
 ```
 
-## Extension trait
+## Трейт-расширение
 
-An **extension trait** is a trait whose primary purpose is to attach new methods
-to foreign types, such as `u32`.
-That's exactly the pattern you deployed in the previous exercise, by defining
-the `IsEven` trait and then implementing it for `i32` and `u32`. You are then
-free to call `is_even` on those types as long as `IsEven` is in scope.
+**Трейт-расширение** — это трейт, основное назначение которого — добавлять новые методы к «чужим» типам,  
+таким как `u32`. Именно этот приём ты уже использовал в прошлом упражнении:  
+определил трейт `IsEven` и реализовал его для `i32` и `u32`.
+
+Теперь можно свободно вызывать `is_even` у этих типов, если `IsEven` находится в области видимости:
 
 ```rust
-// Bring the trait in scope
+// Подключаем трейт в область видимости
 use my_library::IsEven;
 
 fn main() {
-    // Invoke its method on a type that implements it
-    if 4.is_even() {
-        // [...]
-    }
+// Вызываем его метод у типа, который его реализует
+if 4.is_even() {
+// [...]
+}
 }
 ```
 
-## One implementation
+## Одна реализация
 
-There are limitations to the trait implementations you can write.\
-The simplest and most straight-forward one: you can't implement the same trait twice,
-in a crate, for the same type.
+Существуют ограничения на то, какие реализации трейтов можно писать.  
+Самое простое и очевидное: **нельзя реализовать один и тот же трейт дважды в одном крейте для одного и того же типа**.
 
-For example:
+Например:
 
 ```rust
 trait IsEven {
-    fn is_even(&self) -> bool;
+fn is_even(&self) -> bool;
 }
 
 impl IsEven for u32 {
-    fn is_even(&self) -> bool {
-        true
-    }
+fn is_even(&self) -> bool {
+true
+}
 }
 
 impl IsEven for u32 {
-    fn is_even(&self) -> bool {
-        false
-    }
+fn is_even(&self) -> bool {
+false
+}
 }
 ```
 
-The compiler will reject it:
+Компилятор это отвергнет:
 
 ```text
 error[E0119]: conflicting implementations of trait `IsEven` for type `u32`
@@ -80,33 +79,30 @@ error[E0119]: conflicting implementations of trait `IsEven` for type `u32`
    | ^^^^^^^^^^^^^^^^^^^ conflicting implementation for `u32`
 ```
 
-There can be no ambiguity as to what trait implementation should be used when `IsEven::is_even`
-is invoked on a `u32` value, therefore there can only be one.
+Не должно быть двусмысленности: при вызове `IsEven::is_even` для `u32` должна существовать только одна реализация.
 
-## Orphan rule
+## Правило сирот (Orphan rule)
 
-Things get more nuanced when multiple crates are involved.
-In particular, at least one of the following must be true:
+Ситуация становится интереснее, когда подключено несколько крейтов.  
+Должно выполняться хотя бы одно условие:
 
-- The trait is defined in the current crate
-- The implementor type is defined in the current crate
+- Трейт определён в текущем крейте
+- Тип, для которого реализуется трейт, определён в текущем крейте
 
-This is known as Rust's **orphan rule**. Its goal is to make the method resolution
-process unambiguous.
+Это и есть **правило сирот** (*orphan rule*). Его цель — сделать выбор реализации однозначным.
 
-Imagine the following situation:
+Представь ситуацию:
 
-- Crate `A` defines the `IsEven` trait
-- Crate `B` implements `IsEven` for `u32`
-- Crate `C` provides a (different) implementation of the `IsEven` trait for `u32`
-- Crate `D` depends on both `B` and `C` and calls `1.is_even()`
+- Крейt `A` определяет трейт `IsEven`
+- Крейt `B` реализует `IsEven` для `u32`
+- Крейt `C` тоже реализует `IsEven` для `u32`, но по-другому
+- Крейt `D` зависит и от `B`, и от `C`, и вызывает `1.is_even()`
 
-Which implementation should be used? The one defined in `B`? Or the one defined in `C`?\
-There's no good answer, therefore the orphan rule was defined to prevent this scenario.
-Thanks to the orphan rule, neither crate `B` nor crate `C` would compile.
+Какую реализацию использовать — из `B` или из `C`?  
+Однозначного ответа нет. Поэтому и существует правило сирот:  
+ни `B`, ни `C` в такой ситуации не скомпилируются.
 
-## Further reading
+## Дополнительно
 
-- There are some caveats and exceptions to the orphan rule as stated above.
-  Check out [the reference](https://doc.rust-lang.org/reference/items/implementations.html#trait-implementation-coherence)
-  if you want to get familiar with its nuances.
+- У правила сирот есть оговорки и исключения.  
+  Подробнее см. в [официальной спецификации](https://doc.rust-lang.org/reference/items/implementations.html#trait-implementation-coherence).

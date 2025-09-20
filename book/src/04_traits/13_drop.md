@@ -1,12 +1,12 @@
-# The `Drop` trait
+# Трейт `Drop`
 
-When we introduced [destructors](../03_ticket_v1/11_destructor.md),
-we mentioned that the `drop` function:
+Когда мы впервые говорили о [деструкторах](../03_ticket_v1/11_destructor.md),  
+мы упоминали, что функция `drop`:
 
-1. reclaims the memory occupied by the type (i.e. `std::mem::size_of` bytes)
-2. cleans up any additional resources that the value might be managing (e.g. the heap buffer of a `String`)
+1. освобождает память, занимаемую типом (т.е. `std::mem::size_of` байт),
+2. очищает любые дополнительные ресурсы, которыми может управлять значение (например, буфер строки `String` в куче).
 
-Step 2. is where the `Drop` trait comes in.
+Именно шаг 2 связан с трейтом `Drop`.
 
 ```rust
 pub trait Drop {
@@ -14,34 +14,37 @@ pub trait Drop {
 }
 ```
 
-The `Drop` trait is a mechanism for you to define _additional_ cleanup logic for your types,
-beyond what the compiler does for you automatically.\
-Whatever you put in the `drop` method will be executed when the value goes out of scope.
+Трейт `Drop` позволяет определить **дополнительную логику очистки** для своих типов —  
+поверх того, что компилятор делает автоматически.  
+Всё, что будет написано в методе `drop`, выполнится, когда значение выйдет из области видимости.
 
-## `Drop` and `Copy`
+---
 
-When talking about the `Copy` trait, we said that a type can't implement `Copy` if it
-manages additional resources beyond the `std::mem::size_of` bytes that it occupies in memory.
+## `Drop` и `Copy`
 
-You might wonder: how does the compiler know if a type manages additional resources?
-That's right: `Drop` trait implementations!\
-If your type has an explicit `Drop` implementation, the compiler will assume
-that your type has additional resources attached to it and won't allow you to implement `Copy`.
+Рассматривая трейт `Copy`, мы сказали, что тип не может его реализовать,  
+если управляет дополнительными ресурсами помимо своих байтов (`std::mem::size_of`).
+
+Возникает вопрос: как компилятор понимает, что тип управляет дополнительными ресурсами?  
+Верно: по реализации трейта `Drop`!
+
+Если у твоего типа есть явная реализация `Drop`, компилятор считает,  
+что у него есть дополнительные ресурсы, и **не позволит** реализовать `Copy`.
 
 ```rust
-// This is a unit struct, i.e. a struct with no fields.
+// Это unit-структура, т.е. структура без полей.
 #[derive(Clone, Copy)]
 struct MyType;
 
 impl Drop for MyType {
-    fn drop(&mut self) {
-       // We don't need to do anything here,
-       // it's enough to have an "empty" Drop implementation
-    }
+fn drop(&mut self) {
+// Тут можно ничего не писать,
+// достаточно самой реализации Drop
+}
 }
 ```
 
-The compiler will complain with this error message:
+Компилятор выдаст ошибку:
 
 ```text
 error[E0184]: the trait `Copy` cannot be implemented for this type; 
@@ -51,3 +54,8 @@ error[E0184]: the trait `Copy` cannot be implemented for this type;
 2 | #[derive(Clone, Copy)]
   |                 ^^^^ `Copy` not allowed on types with destructors
 ```
+
+--- 
+
+Таким образом, `Drop` и `Copy` — взаимоисключающие:  
+если у типа есть деструктор, компилятор больше не рассматривает его как «просто набор байтов» и запрещает побитовое копирование.

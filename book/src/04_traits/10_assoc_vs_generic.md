@@ -1,123 +1,130 @@
-# Generics and associated types
+# Дженерики и ассоциированные типы
 
-Let's re-examine the definition for two of the traits we studied so far, `From` and `Deref`:
+Посмотрим ещё раз на определение двух трейтов, которые мы уже изучали: `From` и `Deref`:
 
 ```rust
 pub trait From<T> {
-    fn from(value: T) -> Self;
+fn from(value: T) -> Self;
 }
 
 pub trait Deref {
-    type Target;
-    
+type Target;
+
     fn deref(&self) -> &Self::Target;
 }
 ```
 
-They both feature type parameters.\
-In the case of `From`, it's a generic parameter, `T`.\
-In the case of `Deref`, it's an associated type, `Target`.
+Оба используют параметры типов.  
+В случае `From` это дженерик-параметр `T`.  
+В случае `Deref` — это ассоциированный тип `Target`.
 
-What's the difference? Why use one over the other?
+В чём разница? Когда использовать одно, а когда другое?
 
-## At most one implementation
+---
 
-Due to how deref coercion works, there can only be one "target" type for a given type. E.g. `String` can
-only deref to `str`.
-It's about avoiding ambiguity: if you could implement `Deref` multiple times for a type,
-which `Target` type should the compiler choose when you call a `&self` method?
+## Не более одной реализации
 
-That's why `Deref` uses an associated type, `Target`.\
-An associated type is uniquely determined **by the trait implementation**.
-Since you can't implement `Deref` more than once, you'll only be able to specify one `Target` for a given type
-and there won't be any ambiguity.
+Из-за особенностей deref coercion у конкретного типа может быть только один «целевой» тип.  
+Например, `String` может разыменовываться (`deref`) только в `str`.
 
-## Generic traits
+Это нужно для того, чтобы избежать неоднозначности: если бы можно было реализовать `Deref` несколько раз для одного типа, какой `Target` должен выбрать компилятор при вызове метода на `&self`?
 
-On the other hand, you can implement `From` multiple times for a type, **as long as the input type `T` is different**.
-For example, you can implement `From` for `WrappingU32` using both `u32` and `u16` as input types:
+Поэтому в `Deref` используется ассоциированный тип `Target`.  
+Ассоциированный тип уникально определяется **реализацией трейта**.  
+Так как `Deref` можно реализовать только один раз для конкретного типа, будет существовать только один `Target`, и неоднозначности не возникнет.
+
+---
+
+## Дженерик-трейты
+
+С `From` ситуация иная: его можно реализовать несколько раз для одного типа, **если входной тип `T` разный**.
+
+Например, можно реализовать `From` для `WrappingU32` сразу для `u32` и для `u16`:
 
 ```rust
 impl From<u32> for WrappingU32 {
-    fn from(value: u32) -> Self {
-        WrappingU32 { inner: value }
-    }
+fn from(value: u32) -> Self {
+WrappingU32 { inner: value }
+}
 }
 
 impl From<u16> for WrappingU32 {
-    fn from(value: u16) -> Self {
-        WrappingU32 { inner: value.into() }
-    }
+fn from(value: u16) -> Self {
+WrappingU32 { inner: value.into() }
+}
 }
 ```
 
-This works because `From<u16>` and `From<u32>` are considered **different traits**.\
-There is no ambiguity: the compiler can determine which implementation to use based on type of the value being converted.
+Это работает, потому что `From<u16>` и `From<u32>` считаются **разными трейtами**.  
+Не возникает неоднозначности: компилятор выбирает реализацию по типу значения, которое конвертируется.
 
-## Case study: `Add`
+---
 
-As a closing example, consider the `Add` trait from the standard library:
+## Пример: `Add`
+
+В качестве заключительного примера рассмотрим трейт `Add` из стандартной библиотеки:
 
 ```rust
 pub trait Add<RHS = Self> {
-    type Output;
-    
+type Output;
+
     fn add(self, rhs: RHS) -> Self::Output;
 }
 ```
 
-It uses both mechanisms:
+Здесь используются оба механизма:
 
-- it has a generic parameter, `RHS` (right-hand side), which defaults to `Self`
-- it has an associated type, `Output`, the type of the result of the addition
+- есть дженерик-параметр `RHS` (правый операнд), который по умолчанию равен `Self`;
+- есть ассоциированный тип `Output` — тип результата сложения.
+
+---
 
 ### `RHS`
 
-`RHS` is a generic parameter to allow for different types to be added together.\
-For example, you'll find these two implementations in the standard library:
+`RHS` сделан дженериком, чтобы разрешить складывать разные типы.
+
+Например, в стандартной библиотеке есть такие реализации:
 
 ```rust
 impl Add<u32> for u32 {
-    type Output = u32;
-    
+type Output = u32;
+
     fn add(self, rhs: u32) -> u32 {
-      //                      ^^^
-      // This could be written as `Self::Output` instead.
-      // The compiler doesn't care, as long as the type you
-      // specify here matches the type you assigned to `Output` 
-      // right above.
-      // [...]
+        // [...]
     }
 }
 
 impl Add<&u32> for u32 {
-    type Output = u32;
-    
+type Output = u32;
+
     fn add(self, rhs: &u32) -> u32 {
         // [...]
     }
 }
 ```
 
-This allows the following code to compile:
+Это позволяет компилироваться такому коду:
 
 ```rust
 let x = 5u32 + &5u32 + 6u32;
 ```
 
-because `u32` implements `Add<&u32>` _as well as_ `Add<u32>`.
+поскольку `u32` реализует и `Add<&u32>`, и `Add<u32>`.
+
+---
 
 ### `Output`
 
-`Output` represents the type of the result of the addition.
+`Output` представляет тип результата сложения.
 
-Why do we need `Output` in the first place? Can't we just use `Self` as output, the type implementing `Add`?
-We could, but it would limit the flexibility of the trait. In the standard library, for example, you'll find
-this implementation:
+Зачем нужен `Output`? Нельзя ли просто использовать `Self`?  
+Можно, но это ограничит гибкость.
+
+В стандартной библиотеке есть, например, такая реализация:
 
 ```rust
 impl Add<&u32> for &u32 {
-    type Output = u32;
+type Output = u32;
 
     fn add(self, rhs: &u32) -> u32 {
         // [...]
@@ -125,22 +132,18 @@ impl Add<&u32> for &u32 {
 }
 ```
 
-The type they're implementing the trait for is `&u32`, but the result of the addition is `u32`.\
-It would be impossible[^flexible] to provide this implementation if `add` had to return `Self`, i.e. `&u32` in this case.
-`Output` lets `std` decouple the implementor from the return type, thus supporting this case.
+Здесь трейт реализуется для `&u32`, но результат — это `u32`.  
+Если бы метод `add` обязан был возвращать `Self`, т.е. `&u32`, эта реализация была бы невозможна.
 
-On the other hand, `Output` can't be a generic parameter. The output type of the operation **must** be uniquely determined
-once the types of the operands are known. That's why it's an associated type: for a given combination of implementor
-and generic parameters, there is only one `Output` type.
+Ассоциированный тип `Output` позволяет отвязать тип результата от типа, для которого реализуется трейт.
 
-## Conclusion
+С другой стороны, `Output` не может быть дженериком: результат операции **должен** быть однозначно определён, когда известны типы операндов. Поэтому это ассоциированный тип: для каждой комбинации реализующего типа и дженерик-параметров существует только один возможный `Output`.
 
-To recap:
+---
 
-- Use an **associated type** when the type must be uniquely determined for a given trait implementation.
-- Use a **generic parameter** when you want to allow multiple implementations of the trait for the same type,
-  with different input types.
+## Итог
 
-[^flexible]: Flexibility is rarely free: the trait definition is more complex due to `Output`, and implementors have to reason about
-what they want to return. The trade-off is only justified if that flexibility is actually needed. Keep that in mind
-when designing your own traits.
+- Используй **ассоциированный тип**, когда тип должен быть однозначно определён в рамках реализации трейта.
+- Используй **дженерик-параметр**, когда нужно позволить нескольким реализациям для одного и того же типа работать с разными входными типами.
+
+[^flexible]: Гибкость редко бывает бесплатной: определение трейта становится сложнее из-за `Output`, а реализатору приходится думать, что именно возвращать. Такой компромисс стоит того только тогда, когда эта гибкость реально необходима. Учитывай это при проектировании собственных трейтов.

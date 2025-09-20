@@ -1,27 +1,30 @@
-# Wrapping up
+# Подводим итоги
 
-We've covered quite a few different traits in this chapter—and we've only scratched the surface!
-It may feel like you have a lot to remember, but don't worry: you'll bump into these traits
-so often when writing Rust code that they'll soon become second nature.
+Мы разобрали довольно много разных трейтов в этой главе — и всё ещё лишь слегка затронули тему!  
+Может показаться, что нужно запомнить слишком много, но не переживай: в процессе написания кода на Rust  
+ты будешь сталкиваться с этими трейtами так часто, что они быстро станут естественной частью твоего мышления.
 
-## Closing thoughts
+---
 
-Traits are powerful, but don't overuse them.\
-A few guidelines to keep in mind:
+## Заключительные мысли
 
-- Don't make a function generic if it is always invoked with a single type. It introduces indirection in your
-  codebase, making it harder to understand and maintain.
-- Don't create a trait if you only have one implementation. It's a sign that the trait is not needed.
-- Implement standard traits for your types (`Debug`, `PartialEq`, etc.) whenever it makes sense.
-  It will make your types more idiomatic and easier to work with, unlocking a lot of functionality provided
-  by the standard library and ecosystem crates.
-- Implement traits from third-party crates if you need the functionality they unlock within their ecosystem.
-- Beware of making code generic solely to use mocks in your tests. The maintainability cost of this approach
-  can be high, and it's often better to use a different testing strategy. Check out the
-  [testing masterclass](https://github.com/mainmatter/rust-advanced-testing-workshop)
-  for details on high-fidelity testing.
+Трейты — мощный инструмент, но не стоит ими злоупотреблять.  
+Вот несколько правил, которые стоит держать в голове:
 
-## Testing your knowledge
+- Не делай функцию дженериковой, если она всегда вызывается только с одним типом.  
+  Это добавляет избыточное усложнение и снижает читаемость.
+- Не создавай трейт, если у него есть лишь одна реализация.  
+  Это сигнал, что трейт на самом деле не нужен.
+- Реализуй стандартные трейты (`Debug`, `PartialEq` и т.п.) для своих типов, если это имеет смысл.  
+  Это сделает код более идиоматичным и удобным в работе, а также откроет доступ к множеству возможностей из стандартной библиотеки и экосистемы.
+- Реализуй трейты из сторонних библиотек, если тебе нужна функциональность внутри их экосистемы.
+- Осторожнее с избыточной дженериковой абстракцией только ради моков в тестах.  
+  Цена поддержки такого подхода может быть высокой; зачастую лучше выбрать другую стратегию тестирования.  
+  См. [testing masterclass](https://github.com/mainmatter/rust-advanced-testing-workshop) для подробностей о высокоточном тестировании.
 
-Before moving on, let's go through one last exercise to consolidate what we've learned.
-You'll have minimal guidance this time—just the exercise description and the tests to guide you.
+---
+
+## Проверка знаний
+
+Перед тем как двигаться дальше, выполни последнее упражнение, чтобы закрепить изученное.  
+Подсказок будет минимум — только условие задания и тесты, которые помогут тебе сориентироваться.

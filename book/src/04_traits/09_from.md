@@ -1,6 +1,6 @@
-# `From` and `Into`
+# `From` и `Into`
 
-Let's go back to where our string journey started:
+Вернёмся к началу нашего пути со строками:
 
 ```rust
 let ticket = Ticket::new(
@@ -10,11 +10,13 @@ let ticket = Ticket::new(
 );
 ```
 
-We now know enough to start unpacking what `.into()` is doing here.
+Теперь у нас достаточно знаний, чтобы разобраться, что именно делает `.into()`.
 
-## The problem
+---
 
-This is the signature of the `new` method:
+## Проблема
+
+Вот сигнатура метода `new`:
 
 ```rust
 impl Ticket {
@@ -28,39 +30,44 @@ impl Ticket {
 }
 ```
 
-We've also seen that string literals (such as `"A title"`) are of type `&str`.\
-We have a type mismatch here: a `String` is expected, but we have a `&str`.
-No magical coercion will come to save us this time; we need **to perform a conversion**.
+Мы уже знаем, что строковые литералы (например, `"A title"`) имеют тип `&str`.  
+Здесь есть несоответствие типов: ожидается `String`, но у нас есть `&str`.  
+На этот раз никакое магическое преобразование не поможет; нужно выполнить **конвертацию**.
 
-## `From` and `Into`
+---
 
-The Rust standard library defines two traits for **infallible conversions**: `From` and `Into`,
-in the `std::convert` module.
+## `From` и `Into`
+
+В стандартной библиотеке Rust есть два трейта для **безошибочных преобразований**: `From` и `Into`,  
+определённые в модуле `std::convert`:
 
 ```rust
 pub trait From<T>: Sized {
-    fn from(value: T) -> Self;
+fn from(value: T) -> Self;
 }
 
 pub trait Into<T>: Sized {
-    fn into(self) -> T;
+fn into(self) -> T;
 }
 ```
 
-These trait definitions showcase a few concepts that we haven't seen before: **supertraits** and **implicit trait bounds**.
-Let's unpack those first.
+Эти определения демонстрируют несколько новых для нас концепций: **супертрейты** и **неявные ограничения трейтов**.  
+Разберём их.
 
-### Supertrait / Subtrait
+---
 
-The `From: Sized` syntax implies that `From` is a **subtrait** of `Sized`: any type that
-implements `From` must also implement `Sized`.
-Alternatively, you could say that `Sized` is a **supertrait** of `From`.
+### Супертрейт / Подтрейты
 
-### Implicit trait bounds
+Синтаксис `From: Sized` говорит о том, что `From` является **подтрейтом** `Sized`: любой тип, реализующий `From`, также обязан реализовать `Sized`.  
+Или, иначе говоря, `Sized` — это **супертрейт** для `From`.
 
-Every time you have a generic type parameter, the compiler implicitly assumes that it's `Sized`.
+---
 
-For example:
+### Неявные ограничения трейтов
+
+Каждый раз, когда у тебя есть параметр типа в дженерике, компилятор неявно предполагает, что он `Sized`.
+
+Например:
 
 ```rust
 pub struct Foo<T> {
@@ -68,16 +75,15 @@ pub struct Foo<T> {
 }
 ```
 
-is actually equivalent to:
+на самом деле эквивалентно:
 
 ```rust
-pub struct Foo<T: Sized> 
-{
+pub struct Foo<T: Sized> {
     inner: T,
 }
 ```
 
-In the case of `From<T>`, the trait definition is equivalent to:
+В случае с `From<T>` определение трейта эквивалентно:
 
 ```rust
 pub trait From<T: Sized>: Sized {
@@ -85,41 +91,42 @@ pub trait From<T: Sized>: Sized {
 }
 ```
 
-In other words, _both_ `T` and the type implementing `From<T>` must be `Sized`, even
-though the former bound is implicit.
+Иными словами, и `T`, и сам тип, реализующий `From<T>`, должны быть `Sized`, даже если это ограничение явно не указано.
 
-### Negative trait bounds
+---
 
-You can opt out of the implicit `Sized` bound with a **negative trait bound**:
+### Отрицательные ограничения трейтов
+
+Можно отказаться от неявного ограничения `Sized`, используя **отрицательное ограничение**:
 
 ```rust
 pub struct Foo<T: ?Sized> {
     //            ^^^^^^^
-    //            This is a negative trait bound
+    //            Это отрицательное ограничение трейта
     inner: T,
 }
 ```
 
-This syntax reads as "`T` may or may not be `Sized`", and it allows you to
-bind `T` to a DST (e.g. `Foo<str>`). It is a special case, though: negative trait bounds are exclusive to `Sized`,
-you can't use them with other traits.
+Это читается как: "`T` может быть `Sized`, а может и не быть".  
+Так можно привязать `T` к DST (например, `Foo<str>`).  
+Но это особый случай: отрицательные ограничения применимы только к `Sized`, с другими трейtами их использовать нельзя.
 
-## `&str` to `String`
+---
 
-In [`std`'s documentation](https://doc.rust-lang.org/std/convert/trait.From.html#implementors)
-you can see which `std` types implement the `From` trait.\
-You'll find that `String` implements `From<&str> for String`. Thus, we can write:
+## `&str` → `String`
+
+В [документации `std`](https://doc.rust-lang.org/std/convert/trait.From.html#implementors) можно посмотреть, какие типы реализуют трейт `From`.  
+Там мы найдём `impl From<&str> for String`. Значит, можно написать:
 
 ```rust
 let title = String::from("A title");
 ```
 
-We've been primarily using `.into()`, though.\
-If you check out the [implementors of `Into`](https://doc.rust-lang.org/std/convert/trait.Into.html#implementors)
-you won't find `Into<String> for &str`. What's going on?
+Однако чаще мы использовали `.into()`.  
+Если посмотреть [реализации `Into`](https://doc.rust-lang.org/std/convert/trait.Into.html#implementors), мы не увидим `Into<String> for &str`. В чём дело?
 
-`From` and `Into` are **dual traits**.\
-In particular, `Into` is implemented for any type that implements `From` using a **blanket implementation**:
+`From` и `Into` — это **двойственные трейты**.  
+В частности, `Into` реализуется для любого типа, реализующего `From`, с помощью **универсальной реализации** (blanket implementation):
 
 ```rust
 impl<T, U> Into<U> for T
@@ -132,17 +139,19 @@ where
 }
 ```
 
-If a type `U` implements `From<T>`, then `Into<U> for T` is automatically implemented. That's why
-we can write `let title = "A title".into();`.
+Если тип `U` реализует `From<T>`, то автоматически реализуется и `Into<U> for T`.  
+Вот почему мы можем писать `let title = "A title".into();`.
+
+---
 
 ## `.into()`
 
-Every time you see `.into()`, you're witnessing a conversion between types.\
-What's the target type, though?
+Каждый раз, когда ты видишь `.into()`, выполняется преобразование типов.  
+Но в какой именно тип?
 
-In most cases, the target type is either:
+Обычно целевой тип определяется:
 
-- Specified by the signature of a function/method (e.g. `Ticket::new` in our example above)
-- Specified in the variable declaration with a type annotation (e.g. `let title: String = "A title".into();`)
+- сигнатурой функции/метода (например, в `Ticket::new` в нашем примере),
+- или явной аннотацией типа при объявлении переменной (например, `let title: String = "A title".into();`).
 
-`.into()` will work out of the box as long as the compiler can infer the target type from the context without ambiguity.
+`.into()` будет работать «из коробки» до тех пор, пока компилятор может вывести целевой тип из контекста без двусмысленности.

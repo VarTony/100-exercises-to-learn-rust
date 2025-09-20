@@ -1,8 +1,8 @@
-# `Deref` trait
+# Трейт `Deref`
 
-In the previous exercise you didn't have to do much, did you?
+В прошлом упражнении тебе почти ничего не пришлось делать, правда?
 
-Changing
+Замена
 
 ```rust
 impl Ticket {
@@ -12,7 +12,7 @@ impl Ticket {
 }
 ```
 
-to
+на
 
 ```rust
 impl Ticket {
@@ -22,70 +22,78 @@ impl Ticket {
 }
 ```
 
-was all you needed to do to get the code to compile and the tests to pass.
-Some alarm bells should be ringing in your head though.
+— и всё, код скомпилировался, тесты прошли.  
+Но у тебя должны были зазвенеть тревожные звоночки.
 
-## It shouldn't work, but it does
+---
 
-Let's review the facts:
+## Это не должно работать… но работает
 
-- `self.title` is a `String`
-- `&self.title` is, therefore, a `&String`
-- The output of the (modified) `title` method is `&str`
+Давай разберёмся:
 
-You would expect a compiler error, wouldn't you? `Expected &String, found &str` or something similar.
-Instead, it just works. **Why**?
+- `self.title` имеет тип `String`
+- `&self.title` — это, следовательно, `&String`
+- Результат изменённого метода `title` — `&str`
 
-## `Deref` to the rescue
+Можно было ожидать ошибку компиляции вроде `ожидалось &String, найдено &str`.  
+Но всё компилируется. **Почему**?
 
-The `Deref` trait is the mechanism behind the language feature known as [**deref coercion**](https://doc.rust-lang.org/std/ops/trait.Deref.html#deref-coercion).\
-The trait is defined in the standard library, in the `std::ops` module:
+---
+
+## На помощь приходит `Deref`
+
+Трейт `Deref` — это механизм, стоящий за языковой возможностью [**deref coercion**](https://doc.rust-lang.org/std/ops/trait.Deref.html#deref-coercion).  
+Он определён в стандартной библиотеке, в модуле `std::ops`:
 
 ```rust
-// I've slightly simplified the definition for now.
-// We'll see the full definition later on.
+// Определение немного упрощено.
+// Полную версию мы увидим позже.
 pub trait Deref {
-    type Target;
-    
+type Target;
+
     fn deref(&self) -> &Self::Target;
 }
 ```
 
-`type Target` is an **associated type**.\
-It's a placeholder for a concrete type that must be specified when the trait is implemented.
+`type Target` — это **ассоциированный тип**.  
+Это заглушка для конкретного типа, который нужно указать при реализации трейта.
+
+---
 
 ## Deref coercion
 
-By implementing `Deref<Target = U>` for a type `T` you're telling the compiler that `&T` and `&U` are
-somewhat interchangeable.\
-In particular, you get the following behavior:
+Реализуя `Deref<Target = U>` для типа `T`, ты говоришь компилятору, что `&T` и `&U` в каком-то смысле взаимозаменяемы.  
+В частности:
 
-- References to `T` are implicitly converted into references to `U` (i.e. `&T` becomes `&U`)
-- You can call on `&T` all the methods defined on `U` that take `&self` as input.
+- Ссылки на `T` неявно преобразуются в ссылки на `U` (т.е. `&T` становится `&U`)
+- На `&T` можно вызывать все методы из `U`, которые принимают `&self`
 
-There is one more thing around the dereference operator, `*`, but we don't need it yet (see `std`'s docs
-if you're curious).
+Есть ещё особенности вокруг оператора разыменования `*`, но пока они нам не нужны (см. документацию `std`, если интересно).
 
-## `String` implements `Deref`
+---
 
-`String` implements `Deref` with `Target = str`:
+## `String` реализует `Deref`
+
+Тип `String` реализует `Deref` с `Target = str`:
 
 ```rust
 impl Deref for String {
-    type Target = str;
-    
+type Target = str;
+
     fn deref(&self) -> &str {
         // [...]
     }
 }
 ```
 
-Thanks to this implementation and deref coercion, a `&String` is automatically converted into a `&str` when needed.
+Благодаря этой реализации и deref coercion, `&String` автоматически преобразуется в `&str`, когда это необходимо.
 
-## Don't abuse deref coercion
+---
 
-Deref coercion is a powerful feature, but it can lead to confusion.\
-Automatically converting types can make the code harder to read and understand. If a method with the same name
-is defined on both `T` and `U`, which one will be called?
+## Не злоупотребляй deref coercion
 
-We'll examine later in the course the "safest" use cases for deref coercion: smart pointers.
+Deref coercion — мощная возможность, но она может ввести в заблуждение.  
+Автоматические преобразования типов делают код труднее читаемым и понятным.  
+Если метод с одинаковым именем определён и для `T`, и для `U`, то какой будет вызван?
+
+Позже в курсе мы рассмотрим «самые безопасные» случаи применения deref coercion: умные указатели.
