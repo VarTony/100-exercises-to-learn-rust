@@ -8,7 +8,18 @@ members = [
 ]
 resolver = "2"
 
+#0: никаких оптимизаций
+#1: основные оптимизации
+#2: некоторые оптимизации
+#3: все оптимизации
+#"s": оптимизация для двоичного размера
+#"z": оптимизируйте размер двоичного файла, но при этом отключите векторизацию циклов.
+opt_level = 1
+
 # This is needed to guarantee the expected behaviour on that specific exercise,
 # regardless of the "global" setting for `overflow-checks` on the `dev` profile.
 [profile.dev.package.copy]
 overflow-checks = true
+
+[profile.dev]
+overflow-checks = false

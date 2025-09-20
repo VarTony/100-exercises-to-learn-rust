@@ -1,14 +1,22 @@
-// Define a function named `factorial` that, given a non-negative integer `n`,
-// returns `n!`, the factorial of `n`.
+// Определи функцию с именем `factorial`, которая, получив неотрицательное целое число `n`,
+// возвращает `n!`, факториал числа `n`.
 //
-// The factorial of `n` is defined as the product of all positive integers up to `n`.
-// For example, `5!` (read "five factorial") is `5 * 4 * 3 * 2 * 1`, which is `120`.
-// `0!` is defined to be `1`.
+// Факториал `n` определяется как произведение всех положительных чисел до `n` включительно.
+// Например, `5!` (читается «пять факториал») это `5 * 4 * 3 * 2 * 1`, что равно `120`.
+// `0!` по определению равен `1`.
 //
-// We expect `factorial(0)` to return `1`, `factorial(1)` to return `1`,
-// `factorial(2)` to return `2`, and so on.
+// Мы ожидаем, что `factorial(0)` вернёт `1`, `factorial(1)` вернёт `1`,
+// `factorial(2)` вернёт `2` и так далее.
 //
-// Use only what you learned! No loops yet, so you'll have to use recursion!
+// Используй только то, что уже изучил! Циклы пока нельзя, поэтому придётся использовать рекурсию!
+
+fn factorial(n: u64) -> u64 {
+    if n <= 1 { return 1 }
+
+    return factorial(n - 1) * n;
+}
+
+
 
 #[cfg(test)]
 mod tests {

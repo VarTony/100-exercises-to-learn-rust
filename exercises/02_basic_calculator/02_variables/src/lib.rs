@@ -1,15 +1,16 @@
-// 👇 The lines below, starting with `///`, are called **documentation comments**.
-//    They attach documentation to the item that follows them. In this case, the `speed` function.
-//    If you run `cargo doc --open` from this exercise's directory, Rust will generate
-//    HTML documentation from these comments and open it in your browser.
+// 👇 Строки ниже, начинающиеся с `///`, называются **документационными комментариями**.
+//    Они прикрепляют документацию к элементу, который идёт после них. В данном случае — к функции `speed`.
+//    Если запустить команду `cargo doc --open` из директории этого упражнения, Rust сгенерирует
+//    HTML-документацию из этих комментариев и откроет её в браузере.
 
-/// Given the start and end points of a journey, and the time it took to complete it,
-/// calculate the average speed.
+/// Заданы начальная и конечная точки пути, а также время его прохождения.
+/// Вычислите среднюю скорость.
 pub fn speed(start: u32, end: u32, time_elapsed: u32) -> u32 {
-    // TODO: define a variable named `distance` with the right value to get tests to pass
-    //  Do you need to annotate the type of `distance`? Why or why not?
+    // TODO: объяви переменную с именем `distance` с правильным значением, чтобы тесты прошли
+    //  Нужно ли указывать тип переменной `distance`? Почему или почему нет?
+    let distance = end - start;
 
-    // Don't change the line below
+    // Не изменяй строку ниже
     distance / time_elapsed
 }
 

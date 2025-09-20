@@ -1,9 +1,9 @@
-// Customize the `dev` profile to wrap around on overflow.
-// Check Cargo's documentation to find out the right syntax:
+// Настрой профиль `dev`, чтобы при переполнении происходило «оборачивание» (wrap around).
+// Загляни в документацию Cargo, чтобы найти правильный синтаксис:
 // https://doc.rust-lang.org/cargo/reference/profiles.html
 //
-// For reasons that we'll explain later, the customization needs to be done in the `Cargo.toml`
-// at the root of the repository, not in the `Cargo.toml` of the exercise.
+// По причинам, которые мы объясним позже, эта настройка должна быть сделана в `Cargo.toml`
+// в корне репозитория, а не в `Cargo.toml` упражнения.
 
 pub fn factorial(n: u32) -> u32 {
     let mut result = 1;
@@ -19,12 +19,12 @@ mod tests {
 
     #[test]
     fn twentieth() {
-        // 20! is 2432902008176640000, which is too large to fit in a u32
-        // With the default dev profile, this will panic when you run `cargo test`
-        // We want it to wrap around instead
+        // 20! это 2432902008176640000, что слишком велико для хранения в `u32`
+        // В профиле `dev` по умолчанию это вызовет панику при запуске `cargo test`
+        // Нам нужно, чтобы вместо этого произошло «оборачивание» (wrap around)
         assert_eq!(factorial(20), 2_192_834_560);
         //                           ☝️
-        // A large number literal using underscores to improve readability!
+        // Большой числовой литерал с использованием подчёркиваний для улучшения читаемости!
     }
 
     #[test]

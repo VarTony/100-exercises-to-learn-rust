@@ -1,10 +1,20 @@
-// Rewrite the factorial function using a `while` loop.
+// Перепиши функцию `factorial`, используя цикл `while`.
 pub fn factorial(n: u32) -> u32 {
-    // The `todo!()` macro is a placeholder that the compiler
-    // interprets as "I'll get back to this later", thus
-    // suppressing type errors.
-    // It panics at runtime.
-    todo!()
+    // Макрос `todo!()` — это заглушка, которую компилятор
+    // интерпретирует как «я вернусь к этому позже», и таким образом
+    // подавляет ошибки типов.
+    // При выполнении он вызывает панику.
+    // todo!()
+    if n <= 1 { return 1 }
+
+    let mut n = n;
+    let mut fucktorial = n;
+
+    while n > 1 {
+        n -= 1;
+        fucktorial *= n;
+    }
+    return fucktorial as u32;
 }
 
 #[cfg(test)]
