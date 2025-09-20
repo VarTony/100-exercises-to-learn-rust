@@ -1,9 +1,9 @@
-// TODO: fix the function signature below to make the tests pass.
-//  Make sure to read the compiler error message—the Rust compiler is your pair programming
-//  partner in this course and it'll often guide you in the right direction!
+// TODO: исправить сигнатуру функции ниже, чтобы тесты прошли.
+// Обязательно прочитай сообщение об ошибке компилятора — компилятор Rust твой напарник по парному
+// программированию в этом курсе, и он часто будет направлять тебя в нужную сторону!
 //
-// The input parameters should have the same type of the return type.
-fn compute(a, b) -> u32 {
+// Входные параметры должны иметь тот же тип, что и возвращаемое значение.
+fn compute(a: u32, b: u32) -> u32 {
     // Don't touch the function body.
     a + b * 2
 }
