@@ -5,20 +5,31 @@ struct Ticket {
 }
 
 impl Ticket {
-    // TODO: implement the `new` function.
-    //  The following requirements should be met:
-    //   - Only `To-Do`, `In Progress`, and `Done` statuses are allowed.
-    //   - The `title` and `description` fields should not be empty.
-    //   - the `title` should be at most 50 bytes long.
-    //   - the `description` should be at most 500 bytes long.
-    //  The method should panic if any of the requirements are not met.
-    //  You can find the needed panic messages in the tests.
+    // TODO: реализуйте функцию `new`.
+    //  Нужно выполнить следующие требования:
+    //   - Допустимы только статусы `To-Do`, `In Progress` и `Done`.
+    //   - Поля `title` и `description` не должны быть пустыми.
+    //   - Длина `title` должна быть не более 50 байт.
+    //   - Длина `description` должна быть не более 500 байт.
+    //  Метод должен вызывать `panic!`, если какое-либо из требований не выполнено.
+    //  Тексты сообщений для `panic!` можно найти в тестах.
     //
-    // You'll have to use what you learned in the previous exercises,
-    // as well as some `String` methods. Use the documentation of Rust's standard library
-    // to find the most appropriate options -> https://doc.rust-lang.org/std/string/struct.String.html
+    // Вам придётся использовать то, что вы изучили в предыдущих упражнениях,
+    // а также некоторые методы `String`. Воспользуйтесь документацией стандартной библиотеки Rust,
+    // чтобы найти наиболее подходящие варианты -> https://doc.rust-lang.org/std/string/struct.String.html
     fn new(title: String, description: String, status: String) -> Self {
-        todo!();
+        if title.len() == 0 {
+            panic!("Title cannot be empty");
+        } else if description.len() == 0 {
+            panic!("Description cannot be empty");
+        } else if title.len() > 50 {
+            panic!("Title cannot be longer than 50 bytes");
+        } else if description.len() > 500 {
+            panic!("Description cannot be longer than 500 bytes");
+        } else if !["To-Do", "In Progress", "Done"].contains(&status.as_str()) {
+            panic!("Only `To-Do`, `In Progress`, and `Done` statuses are allowed");
+        }
+
         Self {
             title,
             description,

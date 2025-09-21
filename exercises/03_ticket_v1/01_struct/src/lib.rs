@@ -1,9 +1,21 @@
-// Define a struct named `Order` with the following fields:
-// - `price`, an unsigned integer
-// - `quantity`, an unsigned integer
+// Определите структуру с именем `Order` со следующими полями:
+// - `price`, целое без знака
+// - `quantity`, целое без знака
 //
-// It should also have a method named `is_available` that returns a `true` if the quantity is
-// greater than 0, otherwise `false`.
+// У неё также должен быть метод с именем `is_available`, который возвращает `true`,
+// если количество больше 0, иначе `false`.
+
+struct Order {
+    price: usize,
+    quantity: usize
+}
+
+impl Order {
+    fn is_available(&self) -> bool {
+        self.quantity > 0
+    }
+}
+
 
 #[cfg(test)]
 mod tests {
