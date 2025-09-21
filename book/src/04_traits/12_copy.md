@@ -6,9 +6,9 @@
 fn consumer(s: u32) { /* */ }
 
 fn example() {
-let s: u32 = 5;
-consumer(s);
-let t = s + 1;
+    let s: u32 = 5;
+    consumer(s);
+    let t = s + 1;
 }
 ```
 

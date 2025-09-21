@@ -37,10 +37,10 @@ pub trait Drop {
 struct MyType;
 
 impl Drop for MyType {
-fn drop(&mut self) {
-// Тут можно ничего не писать,
-// достаточно самой реализации Drop
-}
+    fn drop(&mut self) {
+        // Тут можно ничего не писать,
+        // достаточно самой реализации Drop
+    }
 }
 ```
 

@@ -1,27 +1,26 @@
-# Threads
+# Потоки (Threads)
 
-Before we start writing multithreaded code, let's take a step back and talk about what threads are
-and why we might want to use them.
+Прежде чем мы начнём писать многопоточный код, сделаем шаг назад и разберёмся, что такое потоки
+и зачем они нам могут понадобиться.
 
-## What is a thread?
+## Что такое поток?
 
-A **thread** is an execution context managed by the underlying operating system.\
-Each thread has its own stack and instruction pointer.
+**Поток** — это контекст выполнения, управляемый операционной системой.\
+У каждого потока есть свой собственный стек и указатель инструкций.
 
-A single **process** can manage multiple threads.
-These threads share the same memory space, which means they can access the same data.
+Один **процесс** может управлять несколькими потоками.  
+Эти потоки разделяют одно и то же адресное пространство, что означает доступ к одним и тем же данным.
 
-Threads are a **logical** construct. In the end, you can only run one set of instructions
-at a time on a CPU core, the **physical** execution unit.\
-Since there can be many more threads than there are CPU cores, the operating system's
-**scheduler** is in charge of deciding which thread to run at any given time,
-partitioning CPU time among them to maximize throughput and responsiveness.
+Потоки — это **логическая** сущность. В конечном итоге на одном ядре процессора,
+которое является **физическим** блоком исполнения, может выполняться только один набор инструкций одновременно.\
+Так как потоков может быть гораздо больше, чем ядер процессора, планировщик операционной системы
+отвечает за выбор, какой поток будет выполняться в данный момент, распределяя процессорное время,
+чтобы максимизировать производительность и отзывчивость.
 
 ## `main`
 
-When a Rust program starts, it runs on a single thread, the **main thread**.\
-This thread is created by the operating system and is responsible for running the `main`
-function.
+Когда программа на Rust запускается, она работает в одном потоке — это **главный поток**.\
+Этот поток создаётся операционной системой и отвечает за выполнение функции `main`.
 
 ```rust
 use std::thread;
@@ -37,27 +36,27 @@ fn main() {
 
 ## `std::thread`
 
-Rust's standard library provides a module, `std::thread`, that allows you to create
-and manage threads.
+Стандартная библиотека Rust предоставляет модуль `std::thread`, который позволяет создавать
+и управлять потоками.
 
 ### `spawn`
 
-You can use `std::thread::spawn` to create new threads and execute code on them.
+С помощью `std::thread::spawn` можно запускать новые потоки и выполнять в них код.
 
-For example:
+Например:
 
 ```rust
 use std::thread;
 use std::time::Duration;
 
 fn main() {
-    let handle = thread::spawn(|| {
-        loop {
-            thread::sleep(Duration::from_secs(1));
-            println!("Hello from a thread!");
-        }
-    });
-    
+let handle = thread::spawn(|| {
+    loop {
+        thread::sleep(Duration::from_secs(1));
+        println!("Hello from a thread!");
+    }
+});
+
     loop {
         thread::sleep(Duration::from_secs(2));
         println!("Hello from the main thread!");
@@ -65,14 +64,14 @@ fn main() {
 }
 ```
 
-If you execute this program on the [Rust playground](https://play.rust-lang.org/?version=stable&mode=debug&edition=2021&gist=afedf7062298ca8f5a248bc551062eaa)
-you'll see that the main thread and the spawned thread run concurrently.\
-Each thread makes progress independently of the other.
+Если выполнить эту программу в [Rust playground](https://play.rust-lang.org/?version=stable&mode=debug&edition=2021&gist=afedf7062298ca8f5a248bc551062eaa),  
+вы увидите, что главный поток и созданный поток работают параллельно.\
+Каждый поток выполняется независимо от другого.
 
-### Process termination
+### Завершение процесса 
 
-When the main thread finishes, the overall process will exit.\
-A spawned thread will continue running until it finishes or the main thread finishes.
+Когда главный поток заканчивает работу, весь процесс завершается.\
+Созданный поток будет продолжать работу до тех пор, пока либо он сам не завершится, либо пока не завершится главный поток.
 
 ```rust
 use std::thread;
@@ -90,13 +89,13 @@ fn main() {
 }
 ```
 
-In the example above, you can expect to see the message "Hello from a thread!" printed roughly five times.\
-Then the main thread will finish (when the `sleep` call returns), and the spawned thread will be terminated
-since the overall process exits.
+В примере выше сообщение `"Hello from a thread!"` выведется примерно пять раз.\
+Затем главный поток завершится (когда вернётся вызов `sleep`), и созданный поток будет принудительно остановлен,
+так как завершится весь процесс.
 
 ### `join`
 
-You can also wait for a spawned thread to finish by calling the `join` method on the `JoinHandle` that `spawn` returns.
+Можно дождаться завершения созданного потока, вызвав метод `join` у `JoinHandle`, который возвращает `spawn`.
 
 ```rust
 use std::thread;
@@ -109,7 +108,7 @@ fn main() {
 }
 ```
 
-In this example, the main thread will wait for the spawned thread to finish before exiting.\
-This introduces a form of **synchronization** between the two threads: you're guaranteed to see the message
-"Hello from a thread!" printed before the program exits, because the main thread won't exit
-until the spawned thread has finished.
+В этом примере главный поток дождётся завершения созданного потока перед выходом.\
+Это вводит форму **синхронизации** между двумя потоками: вы гарантированно увидите сообщение
+`"Hello from a thread!"` в выводе перед завершением программы, так как главный поток не завершится,
+пока не завершится созданный поток.

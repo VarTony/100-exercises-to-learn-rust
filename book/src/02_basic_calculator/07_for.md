@@ -51,7 +51,7 @@ let end = 5;
 let mut sum = 0;
 
 for i in 1..(end + 1) {
-sum += i;
+    sum += i;
 }
 ```
 

@@ -1,128 +1,115 @@
-# Asynchronous functions
+# Асинхронные функции (Asynchronous functions)
 
-All the functions and methods you've written so far were eager.\
-Nothing happened until you invoked them. But once you did, they ran to
-completion: they did **all** their work, and then returned their output.
+Все функции и методы, которые вы писали до этого, были **жадными**:  
+ничего не происходило, пока вы их не вызовете. Но как только вызов сделан, они выполнялись до конца:  
+выполняли **всю** работу и только потом возвращали результат.
 
-Sometimes that's undesirable.\
-For example, if you're writing an HTTP server, there might be a lot of
-**waiting**: waiting for the request body to arrive, waiting for the
-database to respond, waiting for a downstream service to reply, etc.
+Иногда это нежелательно.\
+Например, при написании HTTP-сервера может быть много **ожидания**:  
+пока придёт тело запроса, пока ответит база данных, пока откликнется сторонний сервис и т. д.
 
-What if you could do something else while you're waiting?\
-What if you could choose to give up midway through a computation?\
-What if you could choose to prioritise another task over the current one?
+Что если можно было бы делать что-то другое во время ожидания?\
+Что если можно было бы прервать вычисление на полпути?\
+Что если можно было бы отдать приоритет другой задаче вместо текущей?
 
-That's where **asynchronous functions** come in.
+Именно для этого нужны **асинхронные функции**.
 
 ## `async fn`
 
-You use the `async` keyword to define an asynchronous function:
+Ключевое слово `async` используется для объявления асинхронной функции:
 
 ```rust
 use tokio::net::TcpListener;
 
-// This function is asynchronous
+// Эта функция асинхронная
 async fn bind_random() -> TcpListener {
-    // [...]
+// [...]
 }
 ```
 
-What happens if you call `bind_random` as you would a regular function?
+Что произойдёт, если вызвать `bind_random` как обычную функцию?
 
 ```rust
 fn run() {
-    // Invoke `bind_random`
+    // Вызов `bind_random`
     let listener = bind_random();
-    // Now what?
+    // И что теперь?
 }
 ```
 
-Nothing happens!\
-Rust doesn't start executing `bind_random` when you call it,
-not even as a background task (as you might expect based on your experience
-with other languages).
-Asynchronous functions in Rust are **lazy**: they don't do any work until you
-explicitly ask them to.
-Using Rust's terminology, we say that `bind_random` returns a **future**, a type
-that represents a computation that may complete later. They're called futures
-because they implement the `Future` trait, an interface that we'll examine in
-detail later on in this chapter.
+Ничего!\
+Rust не начинает выполнять `bind_random` при её вызове — даже в фоне (как могли бы ожидать, исходя из опыта в других языках).  
+Асинхронные функции в Rust — **ленивые**: они не выполняют работу, пока вы явно их об этом не попросите.  
+На языке Rust мы говорим, что `bind_random` возвращает **future** — тип, представляющий вычисление, которое может завершиться позже.  
+Они так названы, потому что реализуют трейт `Future`, с которым мы познакомимся подробнее позже.
 
 ## `.await`
 
-The most common way to ask an asynchronous function to do some work is to use
-the `.await` keyword:
+Наиболее распространённый способ «заставить» асинхронную функцию работать — это использовать ключевое слово `.await`:
 
 ```rust
 use tokio::net::TcpListener;
 
 async fn bind_random() -> TcpListener {
-    // [...]
+// [...]
 }
 
 async fn run() {
-    // Invoke `bind_random` and wait for it to complete
-    let listener = bind_random().await;
-    // Now `listener` is ready
+// Вызов `bind_random` и ожидание завершения
+let listener = bind_random().await;
+// Теперь `listener` готов
 }
 ```
 
-`.await` doesn't return control to the caller until the asynchronous function
-has run to completion—e.g. until the `TcpListener` has been created in the example above.
+`.await` не вернёт управление вызывающему коду, пока асинхронная функция не завершится —  
+например, пока не будет создан `TcpListener`, как в примере выше.
 
-## Runtimes
+## Рантаймы
 
-If you're puzzled, you're right to be!\
-We've just said that the perk of asynchronous functions
-is that they don't do **all** their work at once. We then introduced `.await`, which
-doesn't return until the asynchronous function has run to completion. Haven't we
-just re-introduced the problem we were trying to solve? What's the point?
+Если вы озадачены — это нормально!\
+Мы только что сказали, что преимущество асинхронных функций в том, что они не делают **всю** работу сразу.  
+А затем ввели `.await`, который не возвращает управление, пока работа не завершена. Разве мы не вернулись к исходной проблеме?  
+В чём тогда смысл?
 
-Not quite! A lot happens behind the scenes when you call `.await`!\
-You're yielding control to an **async runtime**, also known as an **async executor**.
-Executors are where the magic happens: they are in charge of managing all your
-ongoing asynchronous **tasks**. In particular, they balance two different goals:
+Не совсем! При вызове `.await` за кулисами происходит многое.\
+Вы отдаёте управление **асинхронному рантайму** (или **исполнителю задач**).  
+Именно рантайм управляет всеми вашими асинхронными **задачами**. В частности, он балансирует между двумя целями:
 
-- **Progress**: they make sure that tasks make progress whenever they can.
-- **Efficiency**: if a task is waiting for something, they try to make sure that
-  another task can run in the meantime, fully utilising the available resources.
+- **Прогресс**: следит, чтобы задачи продвигались, когда это возможно.
+- **Эффективность**: если задача ждёт чего-то, рантайм запускает другую задачу, максимально используя ресурсы.
 
-### No default runtime
+### Нет рантайма по умолчанию
 
-Rust is fairly unique in its approach to asynchronous programing: there is
-no default runtime. The standard library doesn't ship with one. You need to
-bring your own!
+Rust уникален в своём подходе к асинхронности:  
+в стандартной библиотеке нет рантайма. Нужно выбрать и подключить свой.
 
-In most cases, you'll choose one of the options available in the ecosystem.
-Some runtimes are designed to be broadly applicable, a solid option for most applications.
-`tokio` and `async-std` belong to this category. Other runtimes are optimised for
-specific use cases—e.g. `embassy` for embedded systems.
+В большинстве случаев используют один из доступных в экосистеме вариантов.  
+Некоторые рантаймы универсальны — подходят для большинства приложений. К этой категории относятся `tokio` и `async-std`.  
+Другие оптимизированы под конкретные сценарии, например `embassy` для встроенных систем.
 
-Throughout this course we'll rely on `tokio`, the most popular runtime for general-purpose
-asynchronous programming in Rust.
+В этом курсе мы будем использовать `tokio` — самый популярный рантайм для асинхронного программирования общего назначения в Rust.
 
 ### `#[tokio::main]`
 
-The entrypoint of your executable, the `main` function, must be a synchronous function.
-That's where you're supposed to set up and launch your chosen async runtime.
+Точка входа в программу, функция `main`, должна быть синхронной.  
+Именно в ней вы должны инициализировать и запустить выбранный асинхронный рантайм.
 
-Most runtimes provide a macro to make this easier. For `tokio`, it's `tokio::main`:
+Большинство рантаймов предоставляют макрос для упрощения этого шага. В случае с `tokio` это `tokio::main`:
 
 ```rust
 #[tokio::main]
 async fn main() {
-    // Your async code goes here
+    // Ваш асинхронный код здесь
 }
 ```
 
-which expands to:
+который разворачивается в:
 
 ```rust
 fn main() {
     let rt = tokio::runtime::Runtime::new().unwrap();
     rt.block_on(
-        // Your async function goes here
+        // Ваш асинхронный код здесь
         // [...]
     );
 }
@@ -130,15 +117,13 @@ fn main() {
 
 ### `#[tokio::test]`
 
-The same goes for tests: they must be synchronous functions.\
-Each test function is run in its own thread, and you're responsible for
-setting up and launching an async runtime if you need to run async code
-in your tests.\
-`tokio` provides a `#[tokio::test]` macro to make this easier:
+То же самое относится и к тестам: они должны быть синхронными функциями.\
+Каждый тест запускается в отдельном потоке, и вы должны сами инициализировать рантайм, если хотите выполнять асинхронный код.\
+`tokio` предоставляет макрос `#[tokio::test]`, чтобы сделать это проще:
 
 ```rust
 #[tokio::test]
 async fn my_test() {
-    // Your async test code goes here
+    // Ваш асинхронный тест здесь
 }
-```
+```  

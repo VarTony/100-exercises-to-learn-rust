@@ -1,48 +1,43 @@
-# Runtime architecture
+# Архитектура рантайма (Runtime architecture)
 
-So far we've been talking about async runtimes as an abstract concept.
-Let's dig a bit deeper into the way they are implemented—as you'll see soon enough,
-it has an impact on our code.
+До этого мы говорили о асинхронных рантаймах как об абстрактной идее.  
+Теперь давайте разберёмся, как они устроены внутри — это напрямую влияет на наш код.
 
-## Flavors
+## Варианты
 
-`tokio` ships two different runtime _flavors_.
+`tokio` поставляется с двумя вариантами (_flavors_) рантайма.
 
-You can configure your runtime via `tokio::runtime::Builder`:
+Рантайм можно сконфигурировать через `tokio::runtime::Builder`:
 
-- `Builder::new_multi_thread` gives you a **multithreaded `tokio` runtime**
-- `Builder::new_current_thread` will instead rely on the **current thread** for execution.
+- `Builder::new_multi_thread` создаёт **многопоточный рантайм `tokio`**
+- `Builder::new_current_thread` запускает задачи только в **текущем потоке**
 
-`#[tokio::main]` returns a multithreaded runtime by default, while
-`#[tokio::test]` uses a current thread runtime out of the box.
+По умолчанию `#[tokio::main]` возвращает многопоточный рантайм,  
+а `#[tokio::test]` использует однопоточный.
 
-### Current thread runtime
+### Однопоточный рантайм
 
-The current-thread runtime, as the name implies, relies exclusively on the OS thread
-it was launched on to schedule and execute tasks.\
-When using the current-thread runtime, you have **concurrency** but no **parallelism**:
-asynchronous tasks will be interleaved, but there will always be at most one task running
-at any given time.
+Однопоточный рантайм, как видно из названия, использует только поток ОС,  
+в котором он был запущен, для планирования и выполнения задач.\
+Здесь есть **конкурентность**, но нет **параллельности**:  
+асинхронные задачи будут чередоваться, но одновременно выполняться будет только одна задача.
 
-### Multithreaded runtime
+### Многопоточный рантайм
 
-When using the multithreaded runtime, instead, there can be up to `N` tasks running
-_in parallel_ at any given time, where `N` is the number of threads used by the
-runtime. By default, `N` matches the number of available CPU cores.
+В многопоточном рантайме одновременно может выполняться до `N` задач,  
+где `N` — количество потоков, выделенных рантаймом.  
+По умолчанию `N` совпадает с количеством доступных ядер процессора.
 
-There's more: `tokio` performs **work-stealing**.\
-If a thread is idle, it won't wait around: it'll try to find a new task that's ready for
-execution, either from a global queue or by stealing it from the local queue of another
-thread.\
-Work-stealing can have significant performance benefits, especially on tail latencies,
-whenever your application is dealing with workloads that are not perfectly balanced
-across threads.
+Более того, `tokio` использует стратегию **work-stealing**.\
+Если поток простаивает, он не ждёт — он ищет задачу для выполнения:  
+либо в глобальной очереди, либо «крадёт» её из локальной очереди другого потока.\
+Work-stealing даёт заметные преимущества в производительности, особенно по хвостовым задержкам,  
+когда нагрузка распределена по потокам неравномерно.
 
-## Implications
+## Последствия
 
-`tokio::spawn` is flavor-agnostic: it'll work no matter if you're running on the multithreaded
-or current-thread runtime. The downside is that the signature assumes the worst case
-(i.e. multithreaded) and is constrained accordingly:
+`tokio::spawn` работает одинаково в обоих вариантах — как в многопоточном, так и в однопоточном.  
+Но его сигнатура рассчитана на худший случай (многопоточность) и ограничена соответствующим образом:
 
 ```rust
 pub fn spawn<F>(future: F) -> JoinHandle<F::Output>
@@ -52,19 +47,18 @@ where
 { /* */ }
 ```
 
-Let's ignore the `Future` trait for now to focus on the rest.\
-`spawn` is asking all its inputs to be `Send` and have a `'static` lifetime.
+Пока можно проигнорировать трейт `Future` и сосредоточиться на остальном.\
+`spawn` требует, чтобы входящие значения реализовывали `Send` и имели `'static` время жизни.
 
-The `'static` constraint follows the same rationale of the `'static` constraint
-on `std::thread::spawn`: the spawned task may outlive the context it was spawned
-from, therefore it shouldn't depend on any local data that may be de-allocated
-after the spawning context is destroyed.
+Ограничение `'static` — по той же причине, что и у `std::thread::spawn`:  
+созданная задача может пережить контекст, в котором она была запущена,  
+поэтому она не должна зависеть от локальных данных, которые могут быть уничтожены.
 
 ```rust
 fn spawner() {
     let v = vec![1, 2, 3];
-    // This won't work, since `&v` doesn't
-    // live long enough.
+    // Это не скомпилируется: `&v`
+    // живёт недостаточно долго.
     tokio::spawn(async { 
         for x in &v {
             println!("{x}")
@@ -73,16 +67,16 @@ fn spawner() {
 }
 ```
 
-`Send`, on the other hand, is a direct consequence of `tokio`'s work-stealing strategy:
-a task that was spawned on thread `A` may end up being moved to thread `B` if that's idle,
-thus requiring a `Send` bound since we're crossing thread boundaries.
+Требование `Send` — это прямое следствие стратегии work-stealing:  
+задача, запущенная в потоке `A`, может быть перемещена в поток `B`, если тот простаивает.  
+Поэтому нужен трейт `Send`, ведь мы пересекаем границы потоков.
 
 ```rust
 fn spawner(input: Rc<u64>) {
-    // This won't work either, because
-    // `Rc` isn't `Send`.
+    // Это тоже не сработает, потому что
+    // `Rc` не реализует `Send`.
     tokio::spawn(async move {
         println!("{}", input);
     })
 }
-```
+```  

@@ -1,11 +1,11 @@
-# Async Rust
+# Асинхронный Rust (Async Rust)
 
-Threads are not the only way to write concurrent programs in Rust.\
-In this chapter we'll explore another approach: **asynchronous programming**.
+Потоки — не единственный способ писать конкурентные программы в Rust.\
+В этой главе мы рассмотрим другой подход: **асинхронное программирование**.
 
-In particular, you'll get an introduction to:
+В частности, вы познакомитесь с:
 
-- The `async`/`.await` keywords, to write asynchronous code effortlessly
-- The `Future` trait, to represent computations that may not be complete yet
-- `tokio`, the most popular runtime for running asynchronous code
-- The cooperative nature of Rust asynchronous model, and how this affects your code
+- ключевыми словами `async`/`.await`, которые позволяют легко писать асинхронный код
+- трейтом `Future`, представляющим вычисления, которые ещё могут быть не завершены
+- `tokio` — самым популярным рантаймом для запуска асинхронного кода
+- кооперативной моделью асинхронности в Rust и тем, как она влияет на ваш код  

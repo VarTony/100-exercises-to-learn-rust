@@ -1,54 +1,52 @@
-# Design review
+# Обзор дизайна (Design review)
 
-Let's take a moment to review the journey we've been through.
+Давайте немного остановимся и посмотрим на путь, который мы прошли.
 
-## Lockless with channel serialization
+## Без блокировок, с сериализацией через канал
 
-Our first implementation of a multithreaded ticket store used:
+Первая реализация многопоточного хранилища тикетов использовала:
 
-- a single long-lived thread (server), to hold the shared state
-- multiple clients sending requests to it via channels from their own threads.
+- один долгоживущий поток (сервер), который хранил общее состояние
+- несколько клиентов, отправлявших запросы через каналы из своих потоков
 
-No locking of the state was necessary, since the server was the only one modifying the state. That's because
-the "inbox" channel naturally **serialized** incoming requests: the server would process them one by one.\
-We've already discussed the limitations of this approach when it comes to patching behaviour, but we didn't
-discuss the performance implications of the original design: the server could only process one request at a time,
-including reads.
+Блокировки состояния не требовалось, так как только сервер модифицировал данные.  
+Канал «входящих сообщений» естественным образом **сериализовал** запросы: сервер обрабатывал их по одному.\
+Мы уже обсуждали ограничения такого подхода при работе с патчами,  
+но пока не говорили о производительности: сервер мог обрабатывать только один запрос за раз, включая чтение.
 
-## Fine-grained locking
+## Мелкозернистые блокировки
 
-We then moved to a more sophisticated design, where each ticket was protected by its own lock and
-clients could independently decide if they wanted to read or atomically modify a ticket, acquiring the appropriate lock.
+Затем мы перешли к более сложному дизайну, где каждый тикет защищался своей блокировкой,  
+и клиенты могли сами решать — читать или атомарно изменять тикет, получая соответствующую блокировку.
 
-This design allows for better parallelism (i.e. multiple clients can read tickets at the same time), but it is
-still fundamentally **serial**: the server processes commands one by one. In particular, it hands out locks to clients
-one by one.
+Такой дизайн обеспечивает лучшую параллельность (несколько клиентов могут читать тикеты одновременно),  
+но он всё ещё по сути **сериален**: сервер выдаёт блокировки клиентам по одному.
 
-Could we remove the channels entirely and allow clients to directly access the `TicketStore`, relying exclusively on
-locks to synchronize access?
+Можно ли убрать каналы полностью и дать клиентам прямой доступ к `TicketStore`,  
+полностью полагаясь на блокировки для синхронизации?
 
-## Removing channels
+## Убираем каналы
 
-We have two problems to solve:
+Нужно решить две задачи:
 
-- Sharing `TicketStore` across threads
-- Synchronizing access to the store
+- как разделить `TicketStore` между потоками
+- как синхронизировать доступ к хранилищу
 
-### Sharing `TicketStore` across threads
+### Разделение `TicketStore` между потоками
 
-We want all threads to refer to the same state, otherwise we don't really have a multithreaded system—we're just
-running multiple single-threaded systems in parallel.\
-We've already encountered this problem when we tried to share a lock across threads: we can use an `Arc`.
+Мы хотим, чтобы все потоки работали с одним и тем же состоянием.  
+Иначе это будет не многопоточная система, а просто несколько однопоточных систем, работающих параллельно.\
+С этой проблемой мы уже сталкивались, когда пытались делить блокировку между потоками: её решает `Arc`.
 
-### Synchronizing access to the store
+### Синхронизация доступа к хранилищу
 
-There is one interaction that's still lockless thanks to the serialization provided by the channels: inserting
-(or removing) a ticket from the store.\
-If we remove the channels, we need to introduce (another) lock to synchronize access to the `TicketStore` itself.
+Сейчас у нас есть одно взаимодействие без блокировок — это вставка (или удаление) тикета.  
+Эту операцию сериализует канал.\
+Если убрать каналы, нужно ввести (ещё одну) блокировку, чтобы синхронизировать доступ к самому `TicketStore`.
 
-If we use a `Mutex`, then it makes no sense to use an additional `RwLock` for each ticket: the `Mutex` will
-already serialize access to the entire store, so we wouldn't be able to read tickets in parallel anyway.\
-If we use a `RwLock`, instead, we can read tickets in parallel. We just need to pause all reads while inserting
-or removing a ticket.
+- Если использовать `Mutex`, то смысла в дополнительных `RwLock` для каждого тикета нет:  
+  `Mutex` и так сериализует доступ ко всему хранилищу, и параллельное чтение станет невозможным.
+- Если использовать `RwLock`, то можно читать тикеты параллельно.  
+  Но на время вставки или удаления придётся приостанавливать все операции чтения.
 
-Let's go down this path and see where it leads us.
+Пойдём по этому пути и посмотрим, куда он нас приведёт.

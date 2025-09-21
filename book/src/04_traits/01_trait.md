@@ -84,13 +84,13 @@ impl <TraitName> for <TypeName> {
 
 ```rust
 pub struct WrappingU32 {
-inner: u32,
+    inner: u32,
 }
 
 impl MaybeZero for WrappingU32 {
-fn is_zero(self) -> bool {
-self.inner == 0
-}
+    fn is_zero(self) -> bool {
+        self.inner == 0
+    }
 }
 ```
 

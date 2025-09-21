@@ -1,18 +1,14 @@
-# Async-aware primitives
+# Асинхронно-осведомлённые примитивы (Async-aware primitives)
 
-If you browse `tokio`'s documentation, you'll notice that it provides a lot of types
-that "mirror" the ones in the standard library, but with an asynchronous twist:
-locks, channels, timers, and more.
+Если вы посмотрите документацию `tokio`, то заметите, что она предоставляет множество типов, которые «отражают» стандартные типы из библиотеки Rust, но с асинхронным уклоном: блокировки, каналы, таймеры и многое другое.
 
-When working in an asynchronous context, you should prefer these asynchronous alternatives
-to their synchronous counterparts.
+При работе в асинхронном контексте стоит отдавать предпочтение именно этим асинхронным альтернативам вместо их синхронных аналогов.
 
-To understand why, let's take a look at `Mutex`, the mutually exclusive lock we explored
-in the previous chapter.
+Чтобы понять, почему это важно, давайте рассмотрим `Mutex`, взаимно исключающую блокировку, с которой мы познакомились в предыдущей главе.
 
-## Case study: `Mutex`
+---
 
-Let's look at a simple example:
+Рассмотрим простой пример:
 
 ```rust
 use std::sync::{Arc, Mutex};
@@ -21,44 +17,38 @@ async fn run(m: Arc<Mutex<Vec<u64>>>) {
     let guard = m.lock().unwrap();
     http_call(&guard).await;
     println!("Sent {:?} to the server", &guard);
-    // `guard` is dropped here
+// `guard` освобождается здесь
 }
 
-/// Use `v` as the body of an HTTP call.
+/// Используем `v` в качестве тела HTTP-запроса.
 async fn http_call(v: &[u64]) {
-  // [...]
+// [...]
 }
 ```
 
-### `std::sync::MutexGuard` and yield points
+Этот код скомпилируется, но он опасен.
 
-This code will compile, but it's dangerous.
+Мы пытаемся захватить блокировку `Mutex` из `std` в асинхронном контексте.  
+Затем мы удерживаем полученный `MutexGuard` через точку приостановки (вызов `.await` у `http_call`).
 
-We try to acquire a lock over a `Mutex` from `std` in an asynchronous context.
-We then hold on to the resulting `MutexGuard` across a yield point (the `.await` on
-`http_call`).
-
-Let's imagine that there are two tasks executing `run`, concurrently, on a single-threaded
-runtime. We observe the following sequence of scheduling events:
+Представим, что есть две задачи, которые одновременно выполняют `run` в однопоточном рантайме. Мы получаем следующую последовательность событий:
 
 ```text
-     Task A          Task B
+     Задача A        Задача B
         | 
-  Acquire lock
-Yields to runtime
+  Захватывает блокировку
+Передаёт управление рантайму
         | 
         +--------------+
                        |
-             Tries to acquire lock
+             Пытается захватить блокировку
 ```
 
-We have a deadlock. Task B will never manage to acquire the lock, because the lock
-is currently held by task A, which has yielded to the runtime before releasing the
-lock and won't be scheduled again because the runtime cannot preempt task B.
+Мы получили взаимную блокировку. Задача B никогда не сможет получить доступ к блокировке, так как она удерживается задачей A, которая уступила управление рантайму, не освободив её, и не будет выполнена снова, так как рантайм не может вытеснить задачу B.
 
-### `tokio::sync::Mutex`
+---
 
-You can solve the issue by switching to `tokio::sync::Mutex`:
+Эту проблему можно решить, используя `tokio::sync::Mutex`:
 
 ```rust
 use std::sync::Arc;
@@ -68,62 +58,53 @@ async fn run(m: Arc<Mutex<Vec<u64>>>) {
     let guard = m.lock().await;
     http_call(&guard).await;
     println!("Sent {:?} to the server", &guard);
-    // `guard` is dropped here
+    // `guard` освобождается здесь
 }
 ```
 
-Acquiring the lock is now an asynchronous operation, which yields back to the runtime
-if it can't make progress.\
-Going back to the previous scenario, the following would happen:
+Теперь захват блокировки является асинхронной операцией, которая возвращает управление рантайму, если не может быть выполнена сразу.  
+Вернёмся к предыдущему сценарию — теперь последовательность будет выглядеть так:
 
 ```text
-       Task A          Task B
+       Задача A        Задача B
           | 
-  Acquires the lock
-  Starts `http_call`
-  Yields to runtime
+  Захватывает блокировку
+  Начинает `http_call`
+  Передаёт управление рантайму
           | 
           +--------------+
                          |
-             Tries to acquire the lock
-              Cannot acquire the lock
-                 Yields to runtime
+             Пытается захватить блокировку
+              Не может захватить
+                 Уступает управление
                          |
           +--------------+
           |
-`http_call` completes      
-  Releases the lock
-   Yield to runtime
+`http_call` завершается      
+  Освобождает блокировку
+   Уступает управление
           |
           +--------------+
                          |
-                 Acquires the lock
+                 Захватывает блокировку
                        [...]
 ```
 
-All good!
+Всё работает корректно!
 
-### Multithreaded won't save you
+---
 
-We've used a single-threaded runtime as the execution context in our
-previous example, but the same risk persists even when using a multithreaded
-runtime.\
-The only difference is in the number of concurrent tasks required to create the deadlock:
-in a single-threaded runtime, 2 are enough; in a multithreaded runtime, we
-would need `N+1` tasks, where `N` is the number of runtime threads.
+Мы использовали однопоточный рантайм в качестве примера, но та же проблема сохраняется и при использовании многопоточного рантайма.  
+Разница лишь в количестве задач, необходимых для взаимной блокировки: в однопоточном — достаточно двух, а в многопоточном — потребуется `N+1`, где `N` — количество потоков рантайма.
 
-### Downsides
+---
 
-Having an async-aware `Mutex` comes with a performance penalty.\
-If you're confident that the lock isn't under significant contention
-_and_ you're careful to never hold it across a yield point, you can
-still use `std::sync::Mutex` in an asynchronous context.
+Однако у асинхронного `Mutex` есть и недостатки: он вносит издержки в производительность.  
+Если вы уверены, что блокировка не будет находиться под сильной конкуренцией _и_ вы никогда не будете удерживать её через точку приостановки, можно использовать `std::sync::Mutex` и в асинхронном контексте.
 
-But weigh the performance benefit against the liveness risk you
-will incur.
+Но всегда взвешивайте выгоду от производительности против риска «зависания» программы.
 
-## Other primitives
+---
 
-We used `Mutex` as an example, but the same applies to `RwLock`, semaphores, etc.\
-Prefer async-aware versions when working in an asynchronous context to minimise
-the risk of issues.
+Мы разобрали `Mutex` как пример, но то же самое справедливо и для `RwLock`, семафоров и других примитивов.  
+В асинхронной среде лучше использовать их async-aware версии, чтобы минимизировать риск проблем.  

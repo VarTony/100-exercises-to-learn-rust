@@ -16,11 +16,11 @@
 // Определение трейта `PartialEq` из стандартной библиотеки Rust
 // (Немного упрощено для наглядности)
 pub trait PartialEq {
-// Обязательный метод
-//
-// `Self` — это ключевое слово Rust,
-// означающее "тип, который реализует трейт"
-fn eq(&self, other: &Self) -> bool;
+    // Обязательный метод
+    //
+    // `Self` — это ключевое слово Rust,
+    // означающее "тип, который реализует трейт"
+    fn eq(&self, other: &Self) -> bool;
 
     // Предоставленный метод
     fn ne(&self, other: &Self) -> bool { ... }
@@ -54,7 +54,7 @@ fn eq(&self, other: &Self) -> bool;
 
 ```rust
 pub trait PartialEq {
-fn eq(&self, other: &Self) -> bool;
+    fn eq(&self, other: &Self) -> bool;
 
     fn ne(&self, other: &Self) -> bool {
         !self.eq(other)
@@ -67,12 +67,12 @@ fn eq(&self, other: &Self) -> bool;
 
 ```rust
 struct WrappingU8 {
-inner: u8,
+    inner: u8,
 }
 
 impl PartialEq for WrappingU8 {
-fn eq(&self, other: &WrappingU8) -> bool {
-self.inner == other.inner
+    fn eq(&self, other: &WrappingU8) -> bool {
+    self.inner == other.inner
 }
 
     // `ne` можно не реализовывать

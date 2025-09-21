@@ -43,11 +43,11 @@ impl Ticket {
 
 ```rust
 pub trait From<T>: Sized {
-fn from(value: T) -> Self;
+    fn from(value: T) -> Self;
 }
 
 pub trait Into<T>: Sized {
-fn into(self) -> T;
+    fn into(self) -> T;
 }
 ```
 

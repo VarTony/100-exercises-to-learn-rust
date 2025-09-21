@@ -43,13 +43,13 @@ println!("`number` больше либо равно 5");
 let number = 3;
 
 if number < 5 {
-println!("`number` меньше 5");
+    println!("`number` меньше 5");
 } else {
-if number >= 3 {
-println!("`number` больше либо равно 3, но меньше 5");
-} else {
-println!("`number` меньше 3");
-}
+    if number >= 3 {
+        println!("`number` больше либо равно 3, но меньше 5");
+    } else {
+        println!("`number` меньше 3");
+    }
 }
 ```
 
@@ -59,11 +59,11 @@ println!("`number` меньше 3");
 let number = 3;
 
 if number < 5 {
-println!("`number` меньше 5");
+    println!("`number` меньше 5");
 } else if number >= 3 {
-println!("`number` больше либо равно 3, но меньше 5");
+    println!("`number` больше либо равно 3, но меньше 5");
 } else {
-println!("`number` меньше 3");
+    println!("`number` меньше 3");
 }
 ```
 

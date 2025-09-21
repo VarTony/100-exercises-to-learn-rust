@@ -1,8 +1,8 @@
-# A dedicated `Client` type
+# Специализированный тип `Client` (A dedicated `Client` type)
 
-All the interactions from the client side have been fairly low-level: you have to
-manually create a response channel, build the command, send it to the server, and
-then call `recv` on the response channel to get the response.
+Все взаимодействия на стороне клиента до этого были довольно низкоуровневыми:  
+нужно вручную создавать канал для ответа, формировать команду, отправлять её на сервер,  
+а затем вызывать `recv` на канале ответа, чтобы получить результат.
 
-This is a lot of boilerplate code that could be abstracted away, and that's
-exactly what we're going to do in this exercise.
+Это приводит к большому количеству шаблонного кода, который можно скрыть за абстракцией —  
+и именно этим мы займёмся в этом упражнении.

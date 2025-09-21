@@ -5,9 +5,9 @@
 
 ```rust
 impl Ticket {
-pub fn title(self) -> String {
-self.title
-}
+    pub fn title(self) -> String {
+        self.title
+    }
 
     pub fn description(self) -> String {
         self.description
@@ -143,16 +143,16 @@ impl Ticket {
 
 ```rust
 struct Configuration {
-version: u32,
-active: bool,
+    version: u32,
+    active: bool,
 }
 
 fn main() {
-let config = Configuration {
-version: 1,
-active: true,
-};
-let b: &u32 = &config.version;
+    let config = Configuration {
+        version: 1,
+        active: true,
+    };
+    let b: &u32 = &config.version;
 }
 ```
 

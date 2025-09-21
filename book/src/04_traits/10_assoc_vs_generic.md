@@ -43,15 +43,15 @@ type Target;
 
 ```rust
 impl From<u32> for WrappingU32 {
-fn from(value: u32) -> Self {
-WrappingU32 { inner: value }
-}
+    fn from(value: u32) -> Self {
+        WrappingU32 { inner: value }
+    }
 }
 
 impl From<u16> for WrappingU32 {
-fn from(value: u16) -> Self {
-WrappingU32 { inner: value.into() }
-}
+    fn from(value: u16) -> Self {
+        WrappingU32 { inner: value.into() }
+    }
 }
 ```
 

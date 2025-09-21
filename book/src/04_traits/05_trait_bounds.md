@@ -19,11 +19,11 @@
 
 ```rust
 fn is_even_i32(n: i32) -> bool {
-n % 2 == 0
+    n % 2 == 0
 }
 
 fn is_even_i64(n: i64) -> bool {
-n % 2 == 0
+    n % 2 == 0
 }
 
 // И так далее.
@@ -33,19 +33,19 @@ n % 2 == 0
 
 ```rust
 trait IsEven {
-fn is_even(&self) -> bool;
+    fn is_even(&self) -> bool;
 }
 
 impl IsEven for i32 {
-fn is_even(&self) -> bool {
-self % 2 == 0
-}
+    fn is_even(&self) -> bool {
+        self % 2 == 0
+    }
 }
 
 impl IsEven for i64 {
-fn is_even(&self) -> bool {
-self % 2 == 0
-}
+    fn is_even(&self) -> bool {
+        self % 2 == 0
+    }
 }
 
 // И так далее.

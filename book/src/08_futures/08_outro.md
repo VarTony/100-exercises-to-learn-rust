@@ -1,34 +1,31 @@
-# Outro
+# Заключение (Outro)
 
-Rust's asynchronous model is quite powerful, but it does introduce additional
-complexity. Take time to know your tools: dive deep into `tokio`'s documentation
-and get familiar with its primitives to make the most out of it.
+Асинхронная модель Rust достаточно мощная, но она добавляет и дополнительную сложность.  
+Найдите время, чтобы разобраться в инструментах: внимательно изучите документацию `tokio` и познакомьтесь с его примитивами, чтобы использовать их максимально эффективно.
 
-Keep in mind, as well, that there is ongoing work at the language and `std` level
-to streamline and "complete" Rust's asynchronous story. You may experience some
-rough edges in your day-to-day work due to some of these missing pieces.
+Помните также, что на уровне языка и стандартной библиотеки продолжается работа по упрощению и «завершению» асинхронной истории Rust.  
+В повседневной работе вы можете столкнуться с шероховатостями именно из-за отсутствующих пока элементов.
 
-A few recommendations for a mostly-pain-free async experience:
+Несколько рекомендаций для относительно безболезненной работы с асинхронностью:
 
-- **Pick a runtime and stick to it.**\
-  Some primitives (e.g. timers, I/O) are not portable across runtimes. Trying to
-  mix runtimes is likely to cause you pain. Trying to write code that's runtime
-  agnostic can significantly increase the complexity of your codebase. Avoid it
-  if you can.
-- **There is no stable `Stream`/`AsyncIterator` interface yet.**\
-  An `AsyncIterator` is, conceptually, an iterator that yields new items
-  asynchronously. There is ongoing design work, but no consensus (yet).
-  If you're using `tokio`, refer to [`tokio_stream`](https://docs.rs/tokio-stream/latest/tokio_stream/)
-  as your go-to interface.
-- **Be careful with buffering.**\
-  It is often the cause of subtle bugs. Check out
-  ["Barbara battles buffered streams"](https://rust-lang.github.io/wg-async/vision/submitted_stories/status_quo/barbara_battles_buffered_streams.html)
-  for more details.
-- **There is no equivalent of scoped threads for asynchronous tasks**.\
-  Check out ["The scoped task trilemma"](https://without.boats/blog/the-scoped-task-trilemma/)
-  for more details.
+- **Выберите рантайм и придерживайтесь его.**  
+  Некоторые примитивы (например, таймеры и ввод-вывод) не являются переносимыми между рантаймами.  
+  Попытка их смешивать, скорее всего, принесёт вам проблемы.  
+  Попытка писать код, полностью независимый от рантайма, может значительно повысить сложность вашего проекта. Избегайте этого, если возможно.
 
-Don't let these caveats scare you: asynchronous Rust is being used effectively
-at _massive_ scale (e.g. AWS, Meta) to power foundational services.\
-You will have to master it if you're planning building networked applications
-in Rust.
+- **Пока нет стабильного интерфейса `Stream`/`AsyncIterator`.**  
+  `AsyncIterator` — это по сути итератор, который выдаёт новые элементы асинхронно.  
+  Дизайн ещё обсуждается, консенсуса пока нет.  
+  Если вы используете `tokio`, ориентируйтесь на [`tokio_stream`](https://docs.rs/tokio-stream/latest/tokio_stream/) как на базовый интерфейс.
+
+- **Будьте осторожны с буферизацией.**  
+  Она часто становится причиной тонких и сложноуловимых ошибок.  
+  См. ["Barbara battles buffered streams"](https://rust-lang.github.io/wg-async/vision/submitted_stories/status_quo/barbara_battles_buffered_streams.html) для подробностей.
+
+- **Нет аналога scoped threads для асинхронных задач.**  
+  См. ["The scoped task trilemma"](https://without.boats/blog/the-scoped-task-trilemma/) для деталей.
+
+---
+
+Не позволяйте этим оговоркам пугать вас: асинхронный Rust эффективно используется в _огромных_ масштабах (например, AWS, Meta) для работы базовых сервисов.  
+Если вы планируете создавать сетевые приложения на Rust, вам придётся овладеть этой моделью.  

@@ -1,79 +1,74 @@
-# Don't block the runtime
+# Не блокируй рантайм (Don't block the runtime)
 
-Let's circle back to yield points.\
-Unlike threads, **Rust tasks cannot be preempted**.
+Вернёмся к точкам уступки.  
+В отличие от потоков, **задачи в Rust не могут быть вытеснены принудительно**.
 
-`tokio` cannot, on its own, decide to pause a task and run another one in its place.
-The control goes back to the executor **exclusively** when the task yields—i.e.
-when `Future::poll` returns `Poll::Pending` or, in the case of `async fn`, when
-you `.await` a future.
+`tokio` не может сам по себе решить приостановить задачу и выполнить другую вместо неё.  
+Управление возвращается исполнителю **только тогда**, когда задача уступает — т.е.  
+когда `Future::poll` возвращает `Poll::Pending` или, в случае `async fn`,  
+когда вы делаете `.await` на будущем.
 
-This exposes the runtime to a risk: if a task never yields, the runtime will never
-be able to run another task. This is called **blocking the runtime**.
+Это создаёт риск: если задача никогда не уступает, рантайм не сможет  
+запустить другую задачу. Это называется **блокировкой рантайма**.
 
-## What is blocking?
+---
 
-How long is too long? How much time can a task spend without yielding before it
-becomes a problem?
+Что значит «блокировка»?  
+Сколько времени задача может выполняться без уступки, прежде чем это станет проблемой?
 
-It depends on the runtime, the application, the number of in-flight tasks, and
-many other factors. But, as a general rule of thumb, try to spend less than 100
-microseconds between yield points.
+Зависит от рантайма, приложения, числа выполняемых задач и других факторов.  
+Но в качестве правила: старайтесь тратить **не больше 100 микросекунд** между точками уступки.
 
-## Consequences
+---
 
-Blocking the runtime can lead to:
+К чему приводит блокировка рантайма:
 
-- **Deadlocks**: if the task that's not yielding is waiting for another task to
-  complete, and that task is waiting for the first one to yield, you have a deadlock.
-  No progress can be made, unless the runtime is able to schedule the other task on
-  a different thread.
-- **Starvation**: other tasks might not be able to run, or might run after a long
-  delay, which can lead to poor performances (e.g. high tail latencies).
+- **Взаимная блокировка (deadlock)**: если задача, которая не уступает, ждёт завершения другой задачи,  
+  а та, в свою очередь, ждёт, когда первая уступит, возникает тупик.  
+  Прогресса не будет, пока рантайм не сможет перенести другую задачу в отдельный поток.
+- **Голодание (starvation)**: другие задачи могут не запускаться или запускаться с большой задержкой,  
+  что ведёт к низкой производительности (например, высоким хвостовым задержкам).
 
-## Blocking is not always obvious
+---
 
-Some types of operations should generally be avoided in async code, like:
+Блокировка не всегда очевидна.  
+Некоторые типы операций в асинхронном коде лучше избегать:
 
-- Synchronous I/O. You can't predict how long it will take, and it's likely to be
-  longer than 100 microseconds.
-- Expensive CPU-bound computations.
+- Синхронный ввод-вывод. Его длительность непредсказуема и часто превышает 100 мкс.
+- Тяжёлые операции, нагружающие CPU.
 
-The latter category is not always obvious though. For example, sorting a vector with
-a few elements is not a problem; that evaluation changes if the vector has billions
-of entries.
+Вторая категория коварна: сортировка небольшого вектора не проблема,  
+но если в нём миллиарды элементов — ситуация меняется.
 
-## How to avoid blocking
+---
 
-OK, so how do you avoid blocking the runtime assuming you _must_ perform an operation
-that qualifies or risks qualifying as blocking?\
-You need to move the work to a different thread. You don't want to use the so-called
-runtime threads, the ones used by `tokio` to run tasks.
+Как избежать блокировки?  
+Если вы _обязаны_ выполнить потенциально блокирующую операцию, перенесите её в отдельный поток.  
+Но не используйте для этого рабочие потоки рантайма, которые `tokio` применяет для задач.
 
-`tokio` provides a dedicated threadpool for this purpose, called the **blocking pool**.
-You can spawn a synchronous operation on the blocking pool using the
-`tokio::task::spawn_blocking` function. `spawn_blocking` returns a future that resolves
-to the result of the operation when it completes.
+Для этого у `tokio` есть отдельный пул потоков — **blocking pool**.  
+Можно запустить синхронную операцию в нём с помощью функции `tokio::task::spawn_blocking`.  
+Она возвращает будущее, которое завершится, когда операция отработает:
 
 ```rust
 use tokio::task;
 
 fn expensive_computation() -> u64 {
-    // [...]
+// [...]
 }
 
 async fn run() {
     let handle = task::spawn_blocking(expensive_computation);
-    // Do other stuff in the meantime
+    // В это время можно делать что-то ещё
     let result = handle.await.unwrap();
 }
 ```
 
-The blocking pool is long-lived. `spawn_blocking` should be faster
-than creating a new thread directly via `std::thread::spawn`
-because the cost of thread initialization is amortized over multiple calls.
+Пул блокирующих потоков — долгоживущий.  
+`spawn_blocking` обычно быстрее, чем создание нового потока через `std::thread::spawn`,  
+потому что стоимость инициализации потоков распределяется между многими вызовами.
 
-## Further reading
+---
 
-- Check out [Alice Ryhl's blog post](https://ryhl.io/blog/async-what-is-blocking/)
-  on the topic.
+Дополнительно:
+- Отличный пост по теме у [Алисы Рюль](https://ryhl.io/blog/async-what-is-blocking/).

@@ -1,8 +1,6 @@
-# The `Future` trait
+# Трейт `Future` (The `Future` trait)
 
-## The local `Rc` problem
-
-Let's go back to `tokio::spawn`'s signature:
+Вернёмся к сигнатуре `tokio::spawn`:
 
 ```rust
 pub fn spawn<F>(future: F) -> JoinHandle<F::Output>
@@ -12,36 +10,36 @@ pub fn spawn<F>(future: F) -> JoinHandle<F::Output>
 { /* */ }
 ```
 
-What does it _actually_ mean for `F` to be `Send`?\
-It implies, as we saw in the previous section, that whatever value it captures from the
-spawning environment has to be `Send`. But it goes further than that.
+Что **на самом деле** означает требование, чтобы `F` был `Send`?  
+Оно подразумевает, как мы видели раньше, что все значения, захваченные из окружения, должны быть `Send`.  
+Но это ещё не всё.
 
-Any value that's _held across a .await point_ has to be `Send`.\
-Let's look at an example:
+Любое значение, которое **живёт между точками `.await`**, тоже должно быть `Send`.  
+Пример:
 
 ```rust
 use std::rc::Rc;
 use tokio::task::yield_now;
 
 fn spawner() {
-    tokio::spawn(example());
+  tokio::spawn(example());
 }
 
 async fn example() {
-    // A value that's not `Send`,
-    // created _inside_ the async function
-    let non_send = Rc::new(1);
-    
-    // A `.await` point that does nothing
-    yield_now().await;
+  // Значение, не являющееся `Send`,
+  // созданное _внутри_ асинхронной функции
+  let non_send = Rc::new(1);
 
-    // The local non-`Send` value is still needed
-    // after the `.await`
-    println!("{}", non_send);
+   // Точка `.await`, которая ничего не делает
+   yield_now().await;
+
+   // Локальное non-`Send` значение всё ещё нужно
+   // после `.await`
+   println!("{}", non_send);
 }
 ```
 
-The compiler will reject this code:
+Компилятор отклонит этот код:
 
 ```text
 error: future cannot be sent between threads safely
@@ -58,34 +56,25 @@ note: future is not `Send` as this value is used across an await
 13  |     yield_now().await;
     |                 ^^^^^ 
     |   await occurs here, with `non_send` maybe used later
-note: required by a bound in `tokio::spawn`
-    |
-164 |     pub fn spawn<F>(future: F) -> JoinHandle<F::Output>
-    |            ----- required by a bound in this function
-165 |     where
-166 |         F: Future + Send + 'static,
-    |                     ^^^^ required by this bound in `spawn`
 ```
 
-To understand why that's the case, we need to refine our understanding of
-Rust's asynchronous model.
+Чтобы понять, почему так происходит, нужно уточнить модель асинхронности в Rust.
 
-## The `Future` trait
+---
 
-We stated early on that `async` functions return **futures**, types that implement
-the `Future` trait. You can think of a future as a **state machine**.
-It's in one of two states:
+Мы сказали, что `async`-функции возвращают **futures** — типы, реализующие трейт `Future`.  
+Будущее можно представить как **автомат состояний**, который бывает в двух состояниях:
 
-- **pending**: the computation has not finished yet.
-- **ready**: the computation has finished, here's the output.
+- **pending** — вычисление ещё не завершено
+- **ready** — вычисление завершено, есть результат
 
-This is encoded in the trait definition:
+Это отражено в определении трейта:
 
 ```rust
 trait Future {
-    type Output;
-    
-    // Ignore `Pin` and `Context` for now
+  type Output;
+
+    // Пока игнорируем `Pin` и `Context`
     fn poll(
       self: Pin<&mut Self>, 
       cx: &mut Context<'_>
@@ -93,51 +82,41 @@ trait Future {
 }
 ```
 
-### `poll`
+Метод `poll` — сердце трейта `Future`.  
+Само по себе будущее ничего не делает: чтобы оно продвигалось, его нужно **опрашивать**.  
+Вызов `poll` просит будущее сделать шаг работы. Оно может вернуть:
 
-The `poll` method is the heart of the `Future` trait.\
-A future on its own doesn't do anything. It needs to be **polled** to make progress.\
-When you call `poll`, you're asking the future to do some work.
-`poll` tries to make progress, and then returns one of the following:
+- `Poll::Pending` — будущее ещё не готово, нужно вызвать `poll` позже
+- `Poll::Ready(value)` — будущее завершено, `value` — результат вычисления
 
-- `Poll::Pending`: the future is not ready yet. You need to call `poll` again later.
-- `Poll::Ready(value)`: the future has finished. `value` is the result of the computation,
-  of type `Self::Output`.
+После того как `poll` вернул `Poll::Ready`, будущее больше не опрашивается.
 
-Once `Future::poll` returns `Poll::Ready`, it should not be polled again: the future has
-completed, there's nothing left to do.
+Вы почти никогда не будете вызывать `poll` напрямую.  
+Этим занимается асинхронный рантайм: у него есть вся информация (`Context`),  
+чтобы следить за прогрессом задач.
 
-### The role of the runtime
+---
 
-You'll rarely, if ever, be calling poll directly.\
-That's the job of your async runtime: it has all the required information (the `Context`
-in `poll`'s signature) to ensure that your futures are making progress whenever they can.
+Мы пользовались высокоуровневым интерфейсом — асинхронными функциями.  
+Теперь посмотрим на низкоуровневый примитив — трейт `Future`.
 
-## `async fn` and futures
+Каждая асинхронная функция возвращает будущее.  
+Компилятор превращает её тело в **автомат состояний** — по одному состоянию на каждый `.await`.
 
-We've worked with the high-level interface, asynchronous functions.\
-We've now looked at the low-level primitive, the `Future trait`.
-
-How are they related?
-
-Every time you mark a function as asynchronous, that function will return a future.
-The compiler will transform the body of your asynchronous function into a **state machine**:
-one state for each `.await` point.
-
-Going back to our `Rc` example:
+Вернёмся к примеру с `Rc`:
 
 ```rust
 use std::rc::Rc;
 use tokio::task::yield_now;
 
 async fn example() {
-    let non_send = Rc::new(1);
-    yield_now().await;
-    println!("{}", non_send);
+  let non_send = Rc::new(1);
+  yield_now().await;
+  println!("{}", non_send);
 }
 ```
 
-The compiler would transform it into an enum that looks somewhat like this:
+Компилятор преобразует это примерно в такое перечисление:
 
 ```rust
 pub enum ExampleFuture {
@@ -147,24 +126,20 @@ pub enum ExampleFuture {
 }
 ```
 
-When `example` is called, it returns `ExampleFuture::NotStarted`. The future has never
-been polled yet, so nothing has happened.\
-When the runtime polls it the first time, `ExampleFuture` will advance until the next
-`.await` point: it'll stop at the `ExampleFuture::YieldNow(Rc<i32>)` stage of the state
-machine, returning `Poll::Pending`.\
-When it's polled again, it'll execute the remaining code (`println!`) and
-return `Poll::Ready(())`.
+Когда вызывается `example`, возвращается `ExampleFuture::NotStarted`.  
+Будущее ещё не опрашивалось, ничего не произошло.  
+При первом опросе оно доходит до точки `.await` и переходит в состояние  
+`ExampleFuture::YieldNow(Rc<i32>)`, возвращая `Poll::Pending`.  
+При следующем опросе выполняется оставшийся код (`println!`) и возвращается `Poll::Ready(())`.
 
-When you look at its state machine representation, `ExampleFuture`,
-it is now clear why `example` is not `Send`: it holds an `Rc`, therefore
-it cannot be `Send`.
+В этом виде ясно, почему `example` не является `Send`: его автомат состояний содержит `Rc`,  
+а он не реализует `Send`.
 
-## Yield points
+---
 
-As you've just seen with `example`, every `.await` point creates a new intermediate
-state in the lifecycle of a future.\
-That's why `.await` points are also known as **yield points**: your future _yields control_
-back to the runtime that was polling it, allowing the runtime to pause it and (if necessary)
-schedule another task for execution, thus making progress on multiple fronts concurrently.
+Каждая точка `.await` создаёт новое промежуточное состояние в будущем.  
+Поэтому `.await` называют **точками уступки** (yield points):  
+будущее уступает управление рантайму, позволяя ему приостанавливать задачу и, если нужно,  
+планировать другую, обеспечивая прогресс сразу на нескольких фронтах.
 
-We'll come back to the importance of yielding in a later section.
+К важности уступок мы вернёмся позже.

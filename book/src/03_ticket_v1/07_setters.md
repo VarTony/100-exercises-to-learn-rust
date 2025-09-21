@@ -2,11 +2,11 @@
 
 Твои методы-доступы теперь должны выглядеть так:
 
-``rust
+```rust
 impl Ticket {
-pub fn title(&self) -> &String {
-&self.title
-}
+    pub fn title(&self) -> &String {
+        &self.title
+    }
 
     pub fn description(&self) -> &String {
         &self.description
@@ -16,7 +16,7 @@ pub fn title(&self) -> &String {
         &self.status
     }
 }
-``
+```
 
 Пара `&` в нужных местах решила проблему!  
 Теперь у нас есть способ обращаться к полям `Ticket`, не «съедая» сам объект.  
@@ -36,7 +36,7 @@ pub fn title(&self) -> &String {
 
 Первый подход выглядит так:
 
-``rust
+```rust
 impl Ticket {
     pub fn set_title(mut self, new_title: String) -> Self {
         // Валидация нового заголовка [...]
@@ -44,19 +44,19 @@ impl Ticket {
         self
     }
 }
-``
+```
 
 Метод забирает владение `self`, меняет поле и возвращает изменённый экземпляр.  
 Используется это так:
 
-``rust
+```rust
 let ticket = Ticket::new(
     "Title".into(), 
     "Description".into(), 
     "To-Do".into()
 );
 let ticket = ticket.set_title("New title".into());
-``
+```
 
 Поскольку `set_title` забирает владение, результат нужно присвоить переменной.  
 Здесь мы воспользовались **затенением переменной**: новое объявление `ticket` скрывает старое.  
@@ -64,12 +64,12 @@ let ticket = ticket.set_title("New title".into());
 
 Такой вариант особенно удобен для цепочек изменений:
 
-``rust
+```rust
 let ticket = ticket
     .set_title("New title".into())
     .set_description("New description".into())
     .set_status("In Progress".into());
-``
+```
 
 ### Принимая `&mut self`
 

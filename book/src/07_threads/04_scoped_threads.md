@@ -1,8 +1,8 @@
-# Scoped threads
+# Областьные потоки (Scoped threads)
 
-All the lifetime issues we discussed so far have a common source:
-the spawned thread can outlive its parent.\
-We can sidestep this issue by using **scoped threads**.
+Все проблемы с временем жизни, которые мы обсуждали до этого, имеют общий источник:  
+созданный поток может пережить своего родителя.\
+Этой проблемы можно избежать, используя **областьные потоки**.
 
 ```rust
 let v = vec![1, 2, 3];
@@ -22,21 +22,21 @@ std::thread::scope(|scope| {
 println!("Here's v: {v:?}");
 ```
 
-Let's unpack what's happening.
+Давайте разберём, что здесь происходит.
 
 ## `scope`
 
-The `std::thread::scope` function creates a new **scope**.\
-`std::thread::scope` takes a closure as input, with a single argument: a `Scope` instance.
+Функция `std::thread::scope` создаёт новую **область**.\
+Она принимает замыкание в качестве аргумента, которому передаётся экземпляр `Scope`.
 
-## Scoped spawns
+## Областьные `spawn`
 
-`Scope` exposes a `spawn` method.\
-Unlike `std::thread::spawn`, all threads spawned using a `Scope` will be
-**automatically joined** when the scope ends.
+Тип `Scope` предоставляет метод `spawn`.\
+В отличие от `std::thread::spawn`, все потоки, созданные через `Scope`, будут
+**автоматически присоединены** в момент завершения области.
 
-If we were to "translate" the previous example to `std::thread::spawn`,
-it'd look like this:
+Если «переписать» предыдущий пример на основе `std::thread::spawn`,
+он выглядел бы так:
 
 ```rust
 let v = vec![1, 2, 3];
@@ -57,17 +57,17 @@ handle2.join().unwrap();
 println!("Here's v: {v:?}");
 ```
 
-## Borrowing from the environment
+## Заимствование из окружения
 
-The translated example wouldn't compile, though: the compiler would complain
-that `&v` can't be used from our spawned threads since its lifetime isn't
-`'static`.
+Однако такой переписанный пример не скомпилируется: компилятор пожалуется,
+что `&v` нельзя использовать в созданных потоках, так как их время жизни
+не `'static`.
 
-That's not an issue with `std::thread::scope`—you can **safely borrow from the environment**.
+С `std::thread::scope` такой проблемы нет — можно **безопасно заимствовать из окружения**.
 
-In our example, `v` is created before the spawning points.
-It will only be dropped _after_ `scope` returns. At the same time,
-all threads spawned inside `scope` are guaranteed to finish _before_ `scope` returns,
-therefore there is no risk of having dangling references.
+В нашем примере `v` создаётся до запуска потоков.
+Оно будет уничтожено только _после_ возвращения из `scope`.  
+При этом все потоки, созданные внутри `scope`, гарантированно завершатся _до_ выхода из области,  
+поэтому риска висячих ссылок нет.
 
-The compiler won't complain!
+Компилятор не будет возражать!

@@ -68,9 +68,9 @@ let x = ticket.description;
 
 ```rust
 impl Ticket {
-fn is_open(self) -> bool {
-self.status == "Open"
-}
+    fn is_open(self) -> bool {
+        self.status == "Open"
+    }
 }
 
 // Синтаксис:
@@ -105,15 +105,15 @@ let is_open = ticket.is_open();
 
 ```rust
 struct Configuration {
-version: u32,
-active: bool
+    version: u32,
+    active: bool
 }
 
 impl Configuration {
-// `default` — статический метод для `Configuration`
-fn default() -> Configuration {
-Configuration { version: 0, active: false }
-}
+    // `default` — статический метод для `Configuration`
+    fn default() -> Configuration {
+        Configuration { version: 0, active: false }
+    }
 }
 ```
 

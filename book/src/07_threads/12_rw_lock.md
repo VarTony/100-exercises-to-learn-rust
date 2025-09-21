@@ -1,45 +1,47 @@
-# Readers and writers
+# Чтение и запись (Readers and writers)
 
-Our new `TicketStore` works, but its read performance is not great: there can only be one client at a time
-reading a specific ticket, because `Mutex<T>` doesn't distinguish between readers and writers.
+Наш новый `TicketStore` работает, но его производительность при чтении оставляет желать лучшего:  
+одновременно может читать только один клиент, так как `Mutex<T>` не различает читателей и писателей.
 
-We can solve the issue by using a different locking primitive: `RwLock<T>`.\
-`RwLock<T>` stands for **read-write lock**. It allows **multiple readers** to access the data simultaneously,
-but only one writer at a time.
+Эту проблему можно решить, используя другой примитив блокировки: `RwLock<T>`.\
+`RwLock<T>` расшифровывается как **read-write lock** (блокировка для чтения и записи).  
+Он позволяет **нескольким читателям** одновременно получать доступ к данным,  
+но только одному писателю в каждый момент времени.
 
-`RwLock<T>` has two methods to acquire a lock: `read` and `write`.\
-`read` returns a guard that allows you to read the data, while `write` returns a guard that allows you to modify it.
+У `RwLock<T>` есть два метода для получения блокировки: `read` и `write`.\
+- `read` возвращает guard, позволяющий читать данные.
+- `write` возвращает guard, позволяющий изменять данные.
 
 ```rust
 use std::sync::RwLock;
 
-// An integer protected by a read-write lock
+// Целое число, защищённое блокировкой для чтения-записи
 let lock = RwLock::new(0);
 
-// Acquire a read lock on the RwLock
+// Получаем блокировку для чтения
 let guard1 = lock.read().unwrap();
 
-// Acquire a **second** read lock
-// while the first one is still active
+// Получаем **вторую** блокировку для чтения,
+// пока первая всё ещё активна
 let guard2 = lock.read().unwrap();
 ```
 
-## Trade-offs
+## Компромиссы
 
-On the surface, `RwLock<T>` seems like a no-brainer: it provides a superset of the functionality of `Mutex<T>`.
-Why would you ever use `Mutex<T>` if you can use `RwLock<T>` instead?
+На первый взгляд, `RwLock<T>` выглядит как очевидный выбор: он предоставляет надмножество возможностей `Mutex<T>`.  
+Зачем тогда использовать `Mutex<T>`, если есть `RwLock<T>`?
 
-There are two key reasons:
+Есть две ключевые причины:
 
-- Locking a `RwLock<T>` is more expensive than locking a `Mutex<T>`.\
-  This is because `RwLock<T>` has to keep track of the number of active readers and writers, while `Mutex<T>`
-  only has to keep track of whether the lock is held or not.
-  This performance overhead is not an issue if there are more readers than writers, but if the workload
-  is write-heavy `Mutex<T>` might be a better choice.
-- `RwLock<T>` can cause **writer starvation**.\
-  If there are always readers waiting to acquire the lock, writers might never get a chance to run.\
-  `RwLock<T>` doesn't provide any guarantees about the order in which readers and writers are granted access to the lock.
-  It depends on the policy implemented by the underlying OS, which might not be fair to writers.
+- Блокировка `RwLock<T>` дороже по стоимости, чем блокировка `Mutex<T>`.\
+  Это связано с тем, что `RwLock<T>` должен отслеживать количество активных читателей и писателей,  
+  тогда как `Mutex<T>` нужно лишь знать, занята блокировка или нет.  
+  Этот накладной расход не страшен при большом числе операций чтения,  
+  но если нагрузка в основном на запись — `Mutex<T>` может быть лучшим выбором.
+- `RwLock<T>` может привести к **голоданию писателя**.\
+  Если всегда есть читатели, ожидающие блокировку, писатели могут никогда не получить доступ.  
+  `RwLock<T>` не даёт гарантий относительно порядка доступа читателей и писателей.  
+  Всё зависит от политики, реализованной ОС, и она может оказаться несправедливой к писателям.
 
-In our case, we can expect the workload to be read-heavy (since most clients will be reading tickets, not modifying them),
-so `RwLock<T>` is a good choice.
+В нашем случае можно ожидать, что нагрузка будет в основном на чтение (так как большинство клиентов читают тикеты, а не изменяют их),  
+поэтому `RwLock<T>` — хороший выбор.

@@ -1,11 +1,10 @@
-# Cancellation
+# Отмена (Cancellation)
 
-What happens when a pending future is dropped?\
-The runtime will no longer poll it, therefore it won't make any further progress.
-In other words, its execution has been **cancelled**.
+Что происходит, когда ожидающий `future` уничтожается?  
+Рантайм больше не будет его опрашивать, следовательно, он не сможет продвинуться дальше.  
+Иными словами, его выполнение было **отменено**.
 
-In the wild, this often happens when working with timeouts.
-For example:
+На практике это часто случается при работе с таймаутами. Например:
 
 ```rust
 use tokio::time::timeout;
@@ -13,48 +12,44 @@ use tokio::sync::oneshot;
 use std::time::Duration;
 
 async fn http_call() {
-    // [...]
+  // [...]
 }
 
 async fn run() {
-    // Wrap the future with a `Timeout` set to expire in 10 milliseconds.
-    let duration = Duration::from_millis(10);
-    if let Err(_) = timeout(duration, http_call()).await {
-        println!("Didn't receive a value within 10 ms");
-    }
+// Оборачиваем future в `Timeout`, установленный на 10 миллисекунд.
+let duration = Duration::from_millis(10);
+if let Err(_) = timeout(duration, http_call()).await {
+println!("Didn't receive a value within 10 ms");
+}
 }
 ```
 
-When the timeout expires, the future returned by `http_call` will be cancelled.
-Let's imagine that this is `http_call`'s body:
+Когда таймаут истекает, future, возвращённый `http_call`, будет отменён.  
+Представим, что тело `http_call` выглядит так:
 
 ```rust
 use std::net::TcpStream;
 
 async fn http_call() {
-    let (stream, _) = TcpStream::connect(/* */).await.unwrap();
-    let request: Vec<u8> = /* */;
-    stream.write_all(&request).await.unwrap();
+  let (stream, _) = TcpStream::connect(/* */).await.unwrap();
+  let request: Vec<u8> = /* */;
+  stream.write_all(&request).await.unwrap();
 }
 ```
 
-Each yield point becomes a **cancellation point**.\
-`http_call` can't be preempted by the runtime, so it can only be discarded after
-it has yielded control back to the executor via `.await`.
-This applies recursively—e.g. `stream.write_all(&request)` is likely to have multiple
-yield points in its implementation. It is perfectly possible to see `http_call` pushing
-a _partial_ request before being cancelled, thus dropping the connection and never
-finishing transmitting the body.
+Каждая точка приостановки становится **точкой отмены**.  
+`http_call` не может быть вытеснен рантаймом, поэтому его можно прервать только после того,  
+как он вернёт управление исполнителю через `.await`.  
+Это работает рекурсивно — например, `stream.write_all(&request)` скорее всего имеет несколько точек приостановки внутри своей реализации.  
+Вполне возможно, что `http_call` отправит _частичный_ запрос перед тем, как будет отменён,  
+а затем соединение закроется, и тело запроса так и не будет передано полностью.
 
-## Clean up
+---
 
-Rust's cancellation mechanism is quite powerful—it allows the caller to cancel an ongoing task
-without needing any form of cooperation from the task itself.\
-At the same time, this can be quite dangerous. It may be desirable to perform a
-**graceful cancellation**, to ensure that some clean-up tasks are performed
-before aborting the operation.
+Механизм отмены в Rust достаточно мощный — он позволяет вызывающему прервать выполняемую задачу без необходимости какой-либо кооперации со стороны самой задачи.  
+В то же время это может быть опасно. Иногда полезно выполнить **гибкую отмену**, чтобы гарантировать выполнение некоторых завершающих действий перед остановкой операции.
 
-For example, consider this fictional API for a SQL transaction:
+Например, рассмотрим вымышленный API для SQL-транзакции:
 
 ```rust
 async fn transfer_money(
@@ -70,40 +65,38 @@ async fn transfer_money(
 }
 ```
 
-On cancellation, it'd be ideal to explicitly abort the pending transaction rather
-than leaving it hanging.
-Rust, unfortunately, doesn't provide a bullet-proof mechanism for this kind of
-**asynchronous** clean up operations.
+При отмене было бы идеально явно прервать текущую транзакцию,  
+а не оставлять её «висящей».  
+К сожалению, Rust не предоставляет надёжного механизма для такого рода **асинхронных** операций очистки.
 
-The most common strategy is to rely on the `Drop` trait to schedule the required
-clean-up work. This can be by:
+Наиболее распространённая стратегия — использовать трейд `Drop` для планирования требуемой очистки. Это можно сделать:
 
-- Spawning a new task on the runtime
-- Enqueueing a message on a channel
-- Spawning a background thread
+- запустив новую задачу в рантайме,
+- добавив сообщение в канал,
+- запустив фоновый поток.
 
-The optimal choice is contextual.
+Оптимальный выбор зависит от контекста.
 
-## Cancelling spawned tasks
+---
 
-When you spawn a task using `tokio::spawn`, you can no longer drop it;
-it belongs to the runtime.\
-Nonetheless, you can use its `JoinHandle` to cancel it if needed:
+Когда вы запускаете задачу через `tokio::spawn`, вы больше не можете просто её удалить;  
+она принадлежит рантайму.  
+Тем не менее, вы можете использовать `JoinHandle`, чтобы отменить её при необходимости:
 
 ```rust
 async fn run() {
-    let handle = tokio::spawn(/* some async task */);
-    // Cancel the spawned task
+    let handle = tokio::spawn(/* какая-то асинхронная задача */);
+    // Отменяем запущенную задачу
     handle.abort();
 }
 ```
 
-## Further reading
+---
 
-- Be extremely careful when using `tokio`'s `select!` macro to "race" two different futures.
-  Retrying the same task in a loop is dangerous unless you can ensure **cancellation safety**.
-  Check out [`select!`'s documentation](https://tokio.rs/tokio/tutorial/select) for more details.\
-  If you need to interleave two asynchronous streams of data (e.g. a socket and a channel), prefer using
-  [`StreamExt::merge`](https://docs.rs/tokio-stream/latest/tokio_stream/trait.StreamExt.html#method.merge) instead.
-- A [`CancellationToken`](https://docs.rs/tokio-util/latest/tokio_util/sync/struct.CancellationToken.html) may be
-  preferable to `JoinHandle::abort` in some cases.
+- Будьте крайне осторожны при использовании макроса `tokio::select!`, чтобы «соревноваться» между двумя разными futures.  
+  Повторный запуск одной и той же задачи в цикле опасен, если вы не уверены в **безопасности отмены**.  
+  Смотрите [документацию по `select!`](https://tokio.rs/tokio/tutorial/select) для подробностей.  
+  Если вам нужно объединять два асинхронных потока данных (например, сокет и канал), лучше использовать  
+  [`StreamExt::merge`](https://docs.rs/tokio-stream/latest/tokio_stream/trait.StreamExt.html#method.merge).
+
+- [`CancellationToken`](https://docs.rs/tokio-util/latest/tokio_util/sync/struct.CancellationToken.html) может быть предпочтительнее `JoinHandle::abort` в некоторых случаях.  

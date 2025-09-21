@@ -1,41 +1,41 @@
-# Channels
+# Каналы (Channels)
 
-All our spawned threads have been fairly short-lived so far.\
-Get some input, run a computation, return the result, shut down.
+Все созданные нами потоки до этого были достаточно «короткоживущими»:  
+получить входные данные, выполнить вычисление, вернуть результат, завершиться.
 
-For our ticket management system, we want to do something different:
-a client-server architecture.
+Для нашей системы управления тикетами мы хотим использовать другой подход:  
+архитектуру клиент–сервер.
 
-We will have **one long-running server thread**, responsible for managing
-our state, the stored tickets.
+Мы будем иметь **один долгоживущий серверный поток**, отвечающий за управление
+состоянием — хранением тикетов.
 
-We will then have **multiple client threads**.\
-Each client will be able to send **commands** and **queries** to
-the stateful thread, in order to change its state (e.g. add a new ticket)
-or retrieve information (e.g. get the status of a ticket).\
-Client threads will run concurrently.
+И будем иметь **несколько клиентских потоков**.\
+Каждый клиент сможет отправлять **команды** и **запросы** серверному потоку,
+чтобы изменять его состояние (например, добавить новый тикет)  
+или получать информацию (например, узнать статус тикета).\
+Клиентские потоки будут выполняться параллельно.
 
-## Communication
+## Обмен данными
 
-So far we've only had very limited parent-child communication:
+До этого у нас была лишь ограниченная модель взаимодействия родителя и потомка:
 
-- The spawned thread borrowed/consumed data from the parent context
-- The spawned thread returned data to the parent when joined
+- Созданный поток заимствовал или потреблял данные из контекста родителя
+- Созданный поток возвращал данные родителю при присоединении (join)
 
-This isn't enough for a client-server design.\
-Clients need to be able to send and receive data from the server thread
-_after_ it has been launched.
+Этого недостаточно для клиент–серверного дизайна.\
+Клиенты должны уметь отправлять и получать данные от серверного потока
+_после_ его запуска.
 
-We can solve the issue using **channels**.
+Решить эту задачу можно с помощью **каналов**.
 
-## Channels
+## Каналы
 
-Rust's standard library provides **multi-producer, single-consumer** (mpsc) channels
-in its `std::sync::mpsc` module.\
-There are two channel flavours: bounded and unbounded. We'll stick to the unbounded
-version for now, but we'll discuss the pros and cons later on.
+Стандартная библиотека Rust предоставляет каналы типа **multi-producer, single-consumer** (mpsc)  
+в модуле `std::sync::mpsc`.\
+Существует два вида каналов: ограниченные (bounded) и неограниченные (unbounded).  
+Пока что мы будем использовать неограниченные, а позже обсудим плюсы и минусы обоих подходов.
 
-Channel creation looks like this:
+Создание канала выглядит так:
 
 ```rust
 use std::sync::mpsc::channel;
@@ -43,31 +43,30 @@ use std::sync::mpsc::channel;
 let (sender, receiver) = channel();
 ```
 
-You get a sender and a receiver.\
-You call `send` on the sender to push data into the channel.\
-You call `recv` on the receiver to pull data from the channel.
+Мы получаем отправителя и получателя.\
+Вызов `send` у отправителя помещает данные в канал.\
+Вызов `recv` у получателя извлекает данные из канала.
 
-### Multiple senders
+### Несколько отправителей
 
-`Sender` is clonable: we can create multiple senders (e.g. one for
-each client thread) and they will all push data into the same channel.
+`Sender` можно клонировать: мы можем создать несколько отправителей (например, по одному на каждый клиентский поток),  
+и все они будут помещать данные в один и тот же канал.
 
-`Receiver`, instead, is not clonable: there can only be a single receiver
-for a given channel.
+`Receiver`, напротив, клонировать нельзя: для каждого канала может быть только один получатель.
 
-That's what **mpsc** (multi-producer single-consumer) stands for!
+Именно это и означает **mpsc** — multi-producer single-consumer.
 
-### Message type
+### Тип сообщений
 
-Both `Sender` and `Receiver` are generic over a type parameter `T`.\
-That's the type of the _messages_ that can travel on our channel.
+И `Sender`, и `Receiver` обобщены по типу параметра `T`.\
+Это тип _сообщений_, которые могут передаваться через канал.
 
-It could be a `u64`, a struct, an enum, etc.
+Это может быть `u64`, структура, перечисление и так далее.
 
-### Errors
+### Ошибки
 
-Both `send` and `recv` can fail.\
-`send` returns an error if the receiver has been dropped.\
-`recv` returns an error if all senders have been dropped and the channel is empty.
+И `send`, и `recv` могут завершиться с ошибкой.\
+`send` вернёт ошибку, если получатель был уничтожен.\
+`recv` вернёт ошибку, если все отправители уничтожены, а канал пуст.
 
-In other words, `send` and `recv` error when the channel is effectively closed.
+Иными словами, ошибки в `send` и `recv` означают, что канал фактически закрыт.

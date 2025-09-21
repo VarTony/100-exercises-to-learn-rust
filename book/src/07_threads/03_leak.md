@@ -8,22 +8,38 @@ intentionally.
 
 This can be done, for example, using the `Box::leak` method from Rust's standard library:
 
-```rust
+````rust
 // Allocate a `u32` on the heap, by wrapping it in a `Box`.
 let x = Box::new(41u32);
 // Tell Rust that you'll never free that heap allocation
 // using `Box::leak`. You can thus get back a 'static reference.
 let static_ref: &'static mut u32 = Box::leak(x);
-```
+````
+# Утечка данных (Leaking data)
 
-## Data leakage is process-scoped
+Главная проблема при передаче ссылок в созданные потоки — это ошибки use-after-free:  
+обращение к данным через указатель на область памяти, которая уже была освобождена.\
+Если вы работаете с данными, выделенными в куче, можно избежать этой проблемы, указав Rust,  
+что вы **никогда не освободите** эту память: вы намеренно выбираете **утечку памяти**.
 
-Leaking data is dangerous: if you keep leaking memory, you'll eventually
-run out and crash with an out-of-memory error.
+Сделать это можно, например, с помощью метода `Box::leak` из стандартной библиотеки Rust:
 
 ```rust
-// If you leave this running for a while, 
-// it'll eventually use all the available memory.
+// Выделяем `u32` в куче, обернув его в `Box`.
+let x = Box::new(41u32);
+// Сообщаем Rust, что эта память никогда не будет освобождена
+// через `Box::leak`. Таким образом мы получаем ссылку с 'static временем жизни.
+let static_ref: &'static mut u32 = Box::leak(x);
+```
+
+## Утечка данных ограничена процессом
+
+Утечка данных опасна: если продолжать утекать память, рано или поздно
+она закончится, и процесс завершится с ошибкой out-of-memory.
+
+```rust
+// Если оставить это выполняться какое-то время,
+// в итоге будет израсходована вся доступная память.
 fn oom_trigger() {
     loop {
         let v: Vec<usize> = Vec::with_capacity(1024);
@@ -32,15 +48,15 @@ fn oom_trigger() {
 }
 ```
 
-At the same time, memory leaked via `leak` method is not truly forgotten.\
-The operating system can map each memory region to the process responsible for it.
-When the process exits, the operating system will reclaim that memory.
+В то же время память, утекшая через метод `leak`, на самом деле не «забыта».\
+Операционная система умеет сопоставлять каждую область памяти с процессом, который за неё отвечает.  
+Когда процесс завершится, операционная система освободит эту память.
 
-Keeping this in mind, it can be OK to leak memory when:
+Исходя из этого, утечка памяти может быть допустимой, если:
 
-- The amount of memory you need to leak is bounded/known upfront, or
-- Your process is short-lived and you're confident you won't exhaust
-  all the available memory before it exits
+- Объём утекшей памяти ограничен или заранее известен, или
+- Процесс живёт недолго, и вы уверены, что не исчерпаете
+  всю доступную память до его завершения
 
-"Let the OS deal with it" is a perfectly valid memory management strategy
-if your usecase allows for it.
+«Пусть ОС сама разберётся» — вполне допустимая стратегия управления памятью,  
+если ваш сценарий это позволяет.

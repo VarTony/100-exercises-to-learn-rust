@@ -1,27 +1,27 @@
-# Update operations
+# Операции обновления (Update operations)
 
-So far we've implemented only insertion and retrieval operations.\
-Let's see how we can expand the system to provide an update operation.
+До этого мы реализовали только операции вставки и получения.\
+Теперь посмотрим, как можно расширить систему, добавив операцию обновления.
 
-## Legacy updates
+## Обновления в однопоточной версии
 
-In the non-threaded version of the system, updates were fairly straightforward: `TicketStore` exposed a
-`get_mut` method that allowed the caller to obtain a mutable reference to a ticket, and then modify it.
+В нетредовой версии системы обновления были достаточно простыми:  
+`TicketStore` предоставлял метод `get_mut`, который позволял получить изменяемую ссылку на тикет и затем изменить его.
 
-## Multithreaded updates
+## Обновления в многопоточной версии
 
-The same strategy won't work in the current multithreaded version. The borrow checker would
-stop us: `SyncSender<&mut Ticket>` isn't `'static` because `&mut Ticket` doesn't satisfy the `'static` lifetime, therefore
-they can't be captured by the closure that gets passed to `std::thread::spawn`.
+Тот же подход не сработает в многопоточной реализации. Проверка заимствований не позволит это сделать:  
+`SyncSender<&mut Ticket>` не является `'static`, так как `&mut Ticket` не удовлетворяет времени жизни `'static`.  
+Поэтому такие ссылки нельзя захватывать в замыкании, которое передаётся в `std::thread::spawn`.
 
-There are a few ways to work around this limitation. We'll explore a few of them in the following exercises.
+Есть несколько способов обойти это ограничение. Мы рассмотрим их в следующих упражнениях.
 
-### Patching
+### Патчи
 
-We can't send a `&mut Ticket` over a channel, therefore we can't mutate on the client-side.\
-Can we mutate on the server-side?
+Мы не можем отправить `&mut Ticket` по каналу, значит, изменять на стороне клиента нельзя.\
+А можно ли изменять на стороне сервера?
 
-We can, if we tell the server what needs to be changed. In other words, if we send a **patch** to the server:
+Да, если мы сообщим серверу, что именно нужно поменять. Другими словами, если мы отправим на сервер **патч**:
 
 ```rust
 struct TicketPatch {
@@ -32,8 +32,8 @@ struct TicketPatch {
 }
 ```
 
-The `id` field is mandatory, since it's required to identify the ticket that needs to be updated.\
-All other fields are optional:
+Поле `id` обязательно, так как оно необходимо для идентификации тикета, который нужно обновить.\
+Все остальные поля являются опциональными:
 
-- If a field is `None`, it means that the field should not be changed.
-- If a field is `Some(value)`, it means that the field should be changed to `value`.
+- Если поле равно `None`, значит его менять не нужно.
+- Если поле равно `Some(value)`, значит его нужно изменить на `value`.

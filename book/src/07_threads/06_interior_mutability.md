@@ -1,6 +1,6 @@
-# Interior mutability
+# Внутренняя изменяемость (Interior mutability)
 
-Let's take a moment to reason about the signature of `Sender`'s `send`:
+Давайте разберём сигнатуру метода `send` у `Sender`:
 
 ```rust
 impl<T> Sender<T> {
@@ -10,105 +10,101 @@ impl<T> Sender<T> {
 }
 ```
 
-`send` takes `&self` as its argument.\
-But it's clearly causing a mutation: it's adding a new message to the channel.
-What's even more interesting is that `Sender` is cloneable: we can have multiple instances of `Sender`
-trying to modify the channel state **at the same time**, from different threads.
+`send` принимает `&self` в качестве аргумента.\
+Но он явно вносит изменения: добавляет новое сообщение в канал.  
+Что ещё интереснее — `Sender` можно клонировать: у нас может быть несколько экземпляров `Sender`,
+пытающихся изменить состояние канала **одновременно**, из разных потоков.
 
-That's the key property we are using to build this client-server architecture. But why does it work?
-Doesn't it violate Rust's rules about borrowing? How are we performing mutations via an _immutable_ reference?
+Это ключевое свойство, которое мы используем для построения архитектуры клиент–сервер.  
+Но почему это работает? Разве это не нарушает правила Rust о заимствованиях?  
+Как можно изменять данные через _неизменяемую_ ссылку?
 
-## Shared rather than immutable references
+## Общие, а не неизменяемые ссылки
 
-When we introduced the borrow-checker, we named the two types of references we can have in Rust:
+Когда мы впервые обсуждали проверку заимствований, мы назвали два типа ссылок в Rust:
 
-- immutable references (`&T`)
-- mutable references (`&mut T`)
+- неизменяемые ссылки (`&T`)
+- изменяемые ссылки (`&mut T`)
 
-It would have been more accurate to name them:
+Более точными названиями были бы:
 
-- shared references (`&T`)
-- exclusive references (`&mut T`)
+- **общие** ссылки (`&T`)
+- **эксклюзивные** ссылки (`&mut T`)
 
-Immutable/mutable is a mental model that works for the vast majority of cases, and it's a great one to get started
-with Rust. But it's not the whole story, as you've just seen: `&T` doesn't actually guarantee that the data it
-points to is immutable.\
-Don't worry, though: Rust is still keeping its promises.
-It's just that the terms are a bit more nuanced than they might seem at first.
+Модель «неизменяемые/изменяемые» удобна и работает в большинстве случаев — отличный способ начать изучение Rust.  
+Но это не вся картина, как вы только что увидели: `&T` не гарантирует, что данные, на которые она указывает, действительно неизменяемы.\
+Не волнуйтесь: Rust по-прежнему соблюдает свои гарантии. Просто термины немного тоньше, чем кажется на первый взгляд.
 
 ## `UnsafeCell`
 
-Whenever a type allows you to mutate data through a shared reference, you're dealing with **interior mutability**.
+Когда тип позволяет изменять данные через общую ссылку, мы имеем дело с **внутренней изменяемостью**.
 
-By default, the Rust compiler assumes that shared references are immutable. It **optimises your code** based on that assumption.\
-The compiler can reorder operations, cache values, and do all sorts of magic to make your code faster.
+По умолчанию компилятор Rust считает, что общие ссылки неизменяемы.  
+Он **оптимизирует ваш код** исходя из этого предположения: может менять порядок операций, кэшировать значения и так далее.
 
-You can tell the compiler "No, this shared reference is actually mutable" by wrapping the data in an `UnsafeCell`.\
-Every time you see a type that allows interior mutability, you can be certain that `UnsafeCell` is involved,
-either directly or indirectly.\
-Using `UnsafeCell`, raw pointers and `unsafe` code, you can mutate data through shared references.
+Вы можете указать компилятору: «Нет, эта общая ссылка на самом деле изменяема», — обернув данные в `UnsafeCell`.\
+Каждый раз, когда вы видите тип с поддержкой внутренней изменяемости, будьте уверены: внутри используется `UnsafeCell`, прямо или косвенно.\
+С помощью `UnsafeCell`, «сырых» указателей и `unsafe`-кода можно изменять данные через общие ссылки.
 
-Let's be clear, though: `UnsafeCell` isn't a magic wand that allows you to ignore the borrow-checker!\
-`unsafe` code is still subject to Rust's rules about borrowing and aliasing.
-It's an (advanced) tool that you can leverage to build **safe abstractions** whose safety can't be directly expressed
-in Rust's type system. Whenever you use the `unsafe` keyword you're telling the compiler:
-"I know what I'm doing, I won't violate your invariants, trust me."
+Важно понимать: `UnsafeCell` — это не волшебная палочка, позволяющая игнорировать проверку заимствований!  
+Даже `unsafe`-код должен подчиняться правилам Rust о заимствованиях и разделении доступа.  
+Это (продвинутое) средство для построения **безопасных абстракций**, безопасность которых невозможно выразить напрямую в системе типов Rust.  
+Каждый раз, когда вы используете ключевое слово `unsafe`, вы говорите компилятору:  
+«Я знаю, что делаю, я не нарушу ваши инварианты, доверься мне».
 
-Every time you call an `unsafe` function, there will be documentation explaining its **safety preconditions**:
-under what circumstances it's safe to execute its `unsafe` block. You can find the ones for `UnsafeCell`
-[in `std`'s documentation](https://doc.rust-lang.org/std/cell/struct.UnsafeCell.html).
+Любая `unsafe`-функция сопровождается документацией с **предусловиями безопасности**:  
+в каких условиях можно безопасно выполнить её `unsafe`-блок. У `UnsafeCell` их можно найти  
+[в документации `std`](https://doc.rust-lang.org/std/cell/struct.UnsafeCell.html).
 
-We won't be using `UnsafeCell` directly in this course, nor will we be writing `unsafe` code.
-But it's important to know that it's there, why it exists and how it relates to the types you use
-every day in Rust.
+Мы не будем напрямую использовать `UnsafeCell` или писать `unsafe`-код в этом курсе.  
+Но важно знать, что он существует, зачем нужен и как связан с типами, которые вы используете каждый день в Rust.
 
-## Key examples
+## Ключевые примеры
 
-Let's go through a couple of important `std` types that leverage interior mutability.\
-These are types that you'll encounter somewhat often in Rust code, especially if you peek under the hood of
-some the libraries you use.
+Рассмотрим несколько важных типов из `std`, которые используют внутреннюю изменяемость.\
+С ними вы будете сталкиваться довольно часто в коде на Rust, особенно если заглянете «под капот» библиотек.
 
-### Reference counting
+### Подсчёт ссылок
 
-`Rc` is a reference-counted pointer.\
-It wraps around a value and keeps track of how many references to the value exist.
-When the last reference is dropped, the value is deallocated.\
-The value wrapped in an `Rc` is immutable: you can only get shared references to it.
+`Rc` — это умный указатель с подсчётом ссылок.\
+Он оборачивает значение и отслеживает, сколько ссылок на него существует.  
+Когда последняя ссылка уничтожается, значение освобождается.\
+Значение внутри `Rc` неизменяемо: можно получить только общие ссылки на него.
 
 ```rust
 use std::rc::Rc;
 
 let a: Rc<String> = Rc::new("My string".to_string());
-// Only one reference to the string data exists.
+// Существует только одна ссылка на строку.
 assert_eq!(Rc::strong_count(&a), 1);
 
-// When we call `clone`, the string data is not copied!
-// Instead, the reference count for `Rc` is incremented.
+// При вызове `clone` строка не копируется!
+// Вместо этого увеличивается счётчик ссылок у `Rc`.
 let b = Rc::clone(&a);
 assert_eq!(Rc::strong_count(&a), 2);
 assert_eq!(Rc::strong_count(&b), 2);
-// ^ Both `a` and `b` point to the same string data
-//   and share the same reference counter.
+// ^ И `a`, и `b` указывают на одни и те же данные строки
+//   и разделяют один счётчик ссылок.
 ```
 
-`Rc` uses `UnsafeCell` internally to allow shared references to increment and decrement the reference count.
+`Rc` использует `UnsafeCell` внутри, чтобы позволить изменять счётчик ссылок через общие ссылки.
 
 ### `RefCell`
 
-`RefCell` is one of the most common examples of interior mutability in Rust.
-It allows you to mutate the value wrapped in a `RefCell` even if you only have an
-immutable reference to the `RefCell` itself.
+`RefCell` — один из самых распространённых примеров внутренней изменяемости в Rust.  
+Он позволяет изменять значение внутри `RefCell`, даже если у вас есть только
+неизменяемая ссылка на сам `RefCell`.
 
-This is done via **runtime borrow checking**.
-The `RefCell` keeps track of the number (and type) of references to the value it contains at runtime.
-If you try to borrow the value mutably while it's already borrowed immutably,
-the program will panic, ensuring that Rust's borrowing rules are always enforced.
+Это реализуется через **проверку заимствований во время выполнения**.  
+`RefCell` отслеживает количество (и тип) ссылок на своё содержимое во время работы программы.  
+Если вы попытаетесь получить изменяемое заимствование, когда уже есть активное неизменяемое,  
+программа вызовет панику, гарантируя, что правила заимствований Rust соблюдаются всегда.
 
 ```rust
 use std::cell::RefCell;
 
 let x = RefCell::new(42);
 
-let y = x.borrow(); // Immutable borrow
-let z = x.borrow_mut(); // Panics! There is an active immutable borrow.
-```
+let y = x.borrow(); // Неизменяемое заимствование
+let z = x.borrow_mut(); // Паника! Уже есть активное неизменяемое заимствование.
+```  

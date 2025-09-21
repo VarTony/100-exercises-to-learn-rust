@@ -35,10 +35,10 @@ error[E0390]: cannot define inherent `impl` for primitive types
 use my_library::IsEven;
 
 fn main() {
-// Вызываем его метод у типа, который его реализует
-if 4.is_even() {
-// [...]
-}
+    // Вызываем его метод у типа, который его реализует
+    if 4.is_even() {
+        // [...]
+    }
 }
 ```
 
@@ -51,19 +51,19 @@ if 4.is_even() {
 
 ```rust
 trait IsEven {
-fn is_even(&self) -> bool;
+    fn is_even(&self) -> bool;
 }
 
 impl IsEven for u32 {
-fn is_even(&self) -> bool {
-true
-}
+    fn is_even(&self) -> bool {
+        true
+    }
 }
 
 impl IsEven for u32 {
-fn is_even(&self) -> bool {
-false
-}
+    fn is_even(&self) -> bool {
+        false
+    }
 }
 ```
 

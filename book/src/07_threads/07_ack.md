@@ -1,16 +1,17 @@
-# Two-way communication
+# Двусторонняя коммуникация (Two-way communication)
 
-In our current client-server implementation, communication flows in one direction: from the client to the server.\
-The client has no way of knowing if the server received the message, executed it successfully, or failed.
-That's not ideal.
+В нашей текущей реализации клиент–сервер обмен данными идёт только в одну сторону:  
+от клиента к серверу.\
+Клиент никак не может узнать, получил ли сервер сообщение, выполнил ли он его успешно или произошла ошибка.  
+Это не лучший вариант.
 
-To solve this issue, we can introduce a two-way communication system.
+Чтобы решить эту проблему, можно ввести систему двусторонней коммуникации.
 
-## Response channel
+## Канал для ответа
 
-We need a way for the server to send a response back to the client.\
-There are various ways to do this, but the simplest option is to include a `Sender` channel in
-the message that the client sends to the server. After processing the message, the server can use
-this channel to send a response back to the client.
+Нам нужен способ, чтобы сервер мог отправить ответ обратно клиенту.\
+Существует несколько способов сделать это, но самый простой вариант — включить в сообщение,
+которое клиент отправляет серверу, канал `Sender`.  
+После обработки сообщения сервер сможет использовать этот канал, чтобы отправить ответ клиенту.
 
-This is a fairly common pattern in Rust applications built on top of message-passing primitives.
+Такой подход довольно часто используется в Rust-приложениях, построенных на примитивах обмена сообщениями.

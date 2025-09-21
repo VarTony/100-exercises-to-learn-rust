@@ -13,9 +13,9 @@
 fn consumer(s: String) { /* */ }
 
 fn example() {
-let mut s = String::from("hello");
-consumer(s);
-s.push_str(", world!"); // ошибка: значение использовано после перемещения
+    let mut s = String::from("hello");
+    consumer(s);
+    s.push_str(", world!"); // ошибка: значение использовано после перемещения
 }
 ```
 
@@ -45,10 +45,10 @@ pub trait Clone {
 fn consumer(s: String) { /* */ }
 
 fn example() {
-let mut s = String::from("hello");
-let t = s.clone();
-consumer(t);
-s.push_str(", world!"); // ошибки нет
+    let mut s = String::from("hello");
+    let t = s.clone();
+    consumer(t);
+    s.push_str(", world!"); // ошибки нет
 }
 ```
 

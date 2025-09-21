@@ -1,7 +1,7 @@
 # `'static`
 
-If you tried to borrow a slice from the vector in the previous exercise,
-you probably got a compiler error that looks something like this:
+Если в предыдущем упражнении вы пытались заимствовать срез из вектора,
+скорее всего, вы получили ошибку компиляции примерно такого вида:
 
 ```text
 error[E0597]: `v` does not live long enough
@@ -18,15 +18,15 @@ error[E0597]: `v` does not live long enough
    |  - `v` dropped here while still borrowed
 ```
 
-`argument requires that v is borrowed for 'static`, what does that mean?
+`argument requires that v is borrowed for 'static` — что это значит?
 
-The `'static` lifetime is a special lifetime in Rust.\
-It means that the value will be valid for the entire duration of the program.
+Время жизни `'static` — это особое время жизни в Rust.\
+Оно означает, что значение будет оставаться корректным на протяжении **всей работы программы**.
 
-## Detached threads
+## Отсоединённые потоки
 
-A thread launched via `thread::spawn` can **outlive** the thread that spawned it.\
-For example:
+Поток, созданный с помощью `thread::spawn`, может **пережить** поток, который его породил.\
+Например:
 
 ```rust
 use std::thread;
@@ -39,29 +39,29 @@ fn f() {
                 println!("Hello from the detached thread!");
             }
         });
-    });
+});
 }
 ```
 
-In this example, the first spawned thread will in turn spawn
-a child thread that prints a message every second.\
-The first thread will then finish and exit. When that happens,
-its child thread will **continue running** for as long as the
-overall process is running.\
-In Rust's lingo, we say that the child thread has **outlived**
-its parent.
+В этом примере первый созданный поток, в свою очередь, создаст дочерний поток,
+который каждую секунду будет выводить сообщение.\
+Первый поток затем завершится и выйдет. Когда это произойдёт,
+его дочерний поток будет **продолжать работу** до тех пор,
+пока работает весь процесс.\
+На языке Rust мы говорим, что дочерний поток **пережил**
+своего родителя.
 
-## `'static` lifetime
+## Время жизни `'static`
 
-Since a spawned thread can:
+Так как созданный поток может:
 
-- outlive the thread that spawned it (its parent thread)
-- run until the program exits
+- пережить поток, который его породил (родительский поток),
+- выполняться вплоть до завершения всей программы,
 
-it must not borrow any values that might be dropped before the program exits;
-violating this constraint would expose us to a use-after-free bug.\
-That's why `std::thread::spawn`'s signature requires that the closure passed to it
-has the `'static` lifetime:
+Он не должен заимствовать значения, которые могут быть уничтожены до выхода программы.\
+Нарушение этого правила привело бы к ошибке use-after-free.\
+Именно поэтому сигнатура `std::thread::spawn` требует, чтобы замыкание, переданное в неё,
+имело время жизни `'static`:
 
 ```rust
 pub fn spawn<F, T>(f: F) -> JoinHandle<T> 
@@ -73,42 +73,41 @@ where
 }
 ```
 
-## `'static` is not (just) about references
+## `'static` — это не только про ссылки
 
-All values in Rust have a lifetime, not just references.
+Все значения в Rust имеют время жизни, не только ссылки.
 
-In particular, a type that owns its data (like a `Vec` or a `String`)
-satisfies the `'static` constraint: if you own it, you can keep working with it
-for as long as you want, even after the function that originally created it
-has returned.
+В частности, тип, который владеет своими данными (например, `Vec` или `String`),
+удовлетворяет ограничению `'static`: если вы владеете данными, вы можете
+работать с ними столько, сколько хотите, даже после выхода из функции,
+в которой они были созданы.
 
-You can thus interpret `'static` as a way to say:
+Таким образом, `'static` можно интерпретировать как:
 
-- Give me an owned value
-- Give me a reference that's valid for the entire duration of the program
+- Дай мне значение, которым я владею.
+- Дай мне ссылку, которая будет корректна на протяжении всей программы.
 
-The first approach is how you solved the issue in the previous exercise:
-by allocating new vectors to hold the left and right parts of the original vector,
-which were then moved into the spawned threads.
+Первый подход — именно то, как вы решили проблему в предыдущем упражнении:
+выделили новые векторы для левой и правой части исходного вектора
+и переместили их в созданные потоки.
 
-## `'static` references
+## `'static` ссылки
 
-Let's talk about the second case, references that are valid for the entire
-duration of the program.
+Теперь о втором случае: ссылки, которые корректны на протяжении всей программы.
 
-### Static data
+### Статические данные
 
-The most common case is a reference to **static data**, such as string literals:
+Наиболее распространённый пример — ссылка на **статические данные**, например строковые литералы:
 
 ```rust
 let s: &'static str = "Hello world!";
 ```
 
-Since string literals are known at compile-time, Rust stores them _inside_ your executable,
-in a region known as **read-only data segment**.
-All references pointing to that region will therefore be valid for as long as
-the program runs; they satisfy the `'static` contract.
+Так как строковые литералы известны во время компиляции, Rust сохраняет их **внутри** вашего исполняемого файла,
+в сегменте памяти, называемом **read-only data segment** (сегмент только для чтения).  
+Все ссылки на этот сегмент будут корректны всё время работы программы и удовлетворяют
+контракту `'static`.
 
-## Further reading
+## Дополнительное чтение
 
-- [The data segment](https://en.wikipedia.org/wiki/Data_segment)
+- [Сегмент данных (The data segment)](https://en.wikipedia.org/wiki/Data_segment)

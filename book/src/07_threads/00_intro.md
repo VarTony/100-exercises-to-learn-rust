@@ -1,15 +1,14 @@
-# Intro
+# Введение
 
-One of Rust's big promises is _fearless concurrency_: making it easier to write safe, concurrent programs.
-We haven't seen much of that yet. All the work we've done so far has been single-threaded.
-Time to change that!
+Одно из главных обещаний Rust — это _«безопасная параллельность без страха»_ (fearless concurrency): упрощение написания безопасных многопоточных программ.  
+До этого момента мы с тобой работали только с однопоточными примерами. Пора это изменить!
 
-In this chapter we'll make our ticket store multithreaded.\
-We'll have the opportunity to touch most of Rust's core concurrency features, including:
+В этой главе мы сделаем наш магазин билетов многопоточным.\
+Мы сможем познакомиться с основными возможностями Rust для работы с конкурентностью, включая:
 
-- Threads, using the `std::thread` module
-- Message passing, using channels
-- Shared state, using `Arc`, `Mutex` and `RwLock`
-- `Send` and `Sync`, the traits that encode Rust's concurrency guarantees
+- Потоки через модуль `std::thread`
+- Обмен сообщениями через каналы
+- Разделяемое состояние с помощью `Arc`, `Mutex` и `RwLock`
+- Трейты `Send` и `Sync`, которые задают гарантии конкурентности в Rust
 
-We'll also discuss various design patterns for multithreaded systems and some of their trade-offs.
+Мы также обсудим различные шаблоны проектирования многопоточных систем и их компромиссы.
