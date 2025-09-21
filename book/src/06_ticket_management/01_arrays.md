@@ -1,38 +1,41 @@
-# Arrays
+# Массивы
 
-As soon as we start talking about "ticket management" we need to think about a way to store _multiple_ tickets.
-In turn, this means we need to think about collections. In particular, homogeneous collections:
-we want to store multiple instances of the same type.
+Как только мы начинаем говорить об «управлении тикетами», нужно подумать о способе хранения _нескольких_ тикетов.  
+А это значит — о коллекциях. В частности, об **однородных** коллекциях: мы хотим хранить несколько экземпляров одного и того же типа.
 
-What does Rust have to offer in this regard?
+Что предлагает Rust в этом плане?
 
-## Arrays
+---
 
-A first attempt could be to use an **array**.\
-Arrays in Rust are fixed-size collections of elements of the same type.
+## Массивы
 
-Here's how you can define an array:
+Первой попыткой может быть использование **массива**.  
+Массивы в Rust — это коллекции фиксированного размера, содержащие элементы одного типа.
+
+Пример объявления массива:
 
 ```rust
-// Array type syntax: [ <type> ; <number of elements> ]
+// Синтаксис типа массива: [ <тип> ; <количество элементов> ]
 let numbers: [u32; 3] = [1, 2, 3];
 ```
 
-This creates an array of 3 integers, initialized with the values `1`, `2`, and `3`.\
-The type of the array is `[u32; 3]`, which reads as "an array of `u32`s with a length of 3".
+Здесь создаётся массив из 3 целых чисел, инициализированных значениями `1`, `2` и `3`.  
+Тип массива: `[u32; 3]`, что читается как «массив из трёх `u32`».
 
-If all array elements are the same, you can use a shorter syntax to initialize it:
+Если все элементы массива одинаковы, можно использовать сокращённый синтаксис инициализации:
 
 ```rust
-// [ <value> ; <number of elements> ]
+// [ <значение> ; <количество элементов> ]
 let numbers: [u32; 3] = [1; 3];
 ```
 
-`[1; 3]` creates an array of three elements, all equal to `1`.
+`[1; 3]` создаёт массив из трёх элементов, все равны `1`.
 
-### Accessing elements
+---
 
-You can access elements of an array using square brackets:
+### Доступ к элементам
+
+Обращение к элементам массива выполняется через квадратные скобки:
 
 ```rust
 let first = numbers[0];
@@ -40,44 +43,45 @@ let second = numbers[1];
 let third = numbers[2];
 ```
 
-The index must be of type `usize`.\
-Arrays are **zero-indexed**, like everything in Rust. You've seen this before with string slices and field indexing in
-tuples/tuple-like variants.
+Индекс должен быть типа `usize`.  
+Массивы в Rust **нумеруются с нуля** (zero-indexed), как строки и кортежи.
 
-### Out-of-bounds access
+---
 
-If you try to access an element that's out of bounds, Rust will panic:
+### Выход за границы
+
+Если обратиться к элементу за пределами массива, произойдёт паника:
 
 ```rust
 let numbers: [u32; 3] = [1, 2, 3];
-let fourth = numbers[3]; // This will panic
+let fourth = numbers[3]; // Паника!
 ```
 
-This is enforced at runtime using **bounds checking**. It comes with a small performance overhead, but it's how
-Rust prevents buffer overflows.\
-In some scenarios the Rust compiler can optimize away bounds checks, especially if iterators are involved—we'll speak
-more about this later on.
+Проверка границ выполняется во время выполнения (**bounds checking**).  
+Это добавляет небольшой оверхед, но именно так Rust предотвращает переполнение буфера.  
+В некоторых случаях компилятор может оптимизировать проверки (особенно при работе с итераторами) — об этом позже.
 
-If you don't want to panic, you can use the `get` method, which returns an `Option<&T>`:
+Если не хотите паники, используйте метод `get`, возвращающий `Option<&T>`:
 
 ```rust
 let numbers: [u32; 3] = [1, 2, 3];
 assert_eq!(numbers.get(0), Some(&1));
-// You get a `None` if you try to access an out-of-bounds index
-// rather than a panic.
+// При выходе за границы возвращается `None`, а не паника
 assert_eq!(numbers.get(3), None);
 ```
 
-### Performance
+---
 
-Since the size of an array is known at compile-time, the compiler can allocate the array on the stack.
-If you run the following code:
+### Производительность
+
+Так как размер массива известен на этапе компиляции, компилятор может выделить его на стеке.  
+Например:
 
 ```rust
 let numbers: [u32; 3] = [1, 2, 3];
 ```
 
-You'll get the following memory layout:
+Память будет выглядеть так:
 
 ```text
         +---+---+---+
@@ -85,6 +89,5 @@ Stack:  | 1 | 2 | 3 |
         +---+---+---+
 ```
 
-In other words, the size of an array is `std::mem::size_of::<T>() * N`, where `T` is the type of the elements and `N` is
-the number of elements.\
-You can access and replace each element in `O(1)` time.
+Иными словами, размер массива равен `std::mem::size_of::<T>() * N`, где `T` — тип элементов, а `N` — их количество.  
+К каждому элементу можно обращаться и заменять его за время `O(1)`.

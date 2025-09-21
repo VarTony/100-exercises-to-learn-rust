@@ -1,20 +1,20 @@
-# Mutable indexing
+# Изменяемая индексация
 
-`Index` allows read-only access. It doesn't let you mutate the value you
-retrieved.
+Трейт `Index` позволяет только читать элементы. Он не даёт изменять значение, к которому вы обратились.
+
+---
 
 ## `IndexMut`
 
-If you want to allow mutability, you need to implement the `IndexMut` trait.
+Чтобы разрешить мутацию, нужно реализовать трейт `IndexMut`:
 
 ```rust
-// Slightly simplified
-pub trait IndexMut<Idx>: Index<Idx>
-{
-    // Required method
+// Немного упрощено
+pub trait IndexMut<Idx>: Index<Idx> {
+    // Обязательный метод
     fn index_mut(&mut self, index: Idx) -> &mut Self::Output;
 }
 ```
 
-`IndexMut` can only be implemented if the type already implements `Index`,
-since it unlocks an _additional_ capability.
+`IndexMut` можно реализовать только в том случае, если тип уже реализует `Index`,  
+так как он открывает _дополнительную_ возможность — изменять элементы по индексу.

@@ -1,57 +1,59 @@
-# Combinators
+# Комбинаторы
 
-Iterators can do so much more than `for` loops!\
-If you look at the documentation for the `Iterator` trait, you'll find a **vast** collection of
-methods that you can leverage to transform, filter, and combine iterators in various ways.
+Итераторы в Rust могут гораздо больше, чем просто использоваться в циклах `for`!  
+Если открыть документацию к трейту `Iterator`, можно найти **огромное количество** методов для трансформации, фильтрации и комбинирования итераторов самыми разными способами.
 
-Let's mention the most common ones:
+Вот самые часто используемые:
 
-- `map` applies a function to each element of the iterator.
-- `filter` keeps only the elements that satisfy a predicate.
-- `filter_map` combines `filter` and `map` in one step.
-- `cloned` converts an iterator of references into an iterator of values, cloning each element.
-- `enumerate` returns a new iterator that yields `(index, value)` pairs.
-- `skip` skips the first `n` elements of the iterator.
-- `take` stops the iterator after `n` elements.
-- `chain` combines two iterators into one.
+- `map` применяет функцию к каждому элементу итератора.
+- `filter` оставляет только элементы, удовлетворяющие предикату.
+- `filter_map` объединяет `filter` и `map` в один шаг.
+- `cloned` преобразует итератор ссылок в итератор значений, клонируя каждый элемент.
+- `enumerate` возвращает новый итератор, выдающий пары `(индекс, значение)`.
+- `skip` пропускает первые `n` элементов итератора.
+- `take` останавливает итерацию после `n` элементов.
+- `chain` объединяет два итератора в один.
 
-These methods are called **combinators**.\
-They are usually **chained** together to create complex transformations in a concise and readable way:
+Эти методы называются **комбинаторами**.  
+Их обычно **цепочкой** связывают друг с другом, создавая сложные преобразования в краткой и читаемой форме:
 
 ```rust
 let numbers = vec![1, 2, 3, 4, 5];
-// The sum of the squares of the even numbers
+// Сумма квадратов чётных чисел
 let outcome: u32 = numbers.iter()
     .filter(|&n| n % 2 == 0)
     .map(|&n| n * n)
     .sum();
 ```
 
-## Closures
+---
 
-What's going on with the `filter` and `map` methods above?\
-They take **closures** as arguments.
+## Замыкания (Closures)
 
-Closures are **anonymous functions**, i.e. functions that are not defined using the `fn` syntax we are used to.\
-They are defined using the `|args| body` syntax, where `args` are the arguments and `body` is the function body.
-`body` can be a block of code or a single expression.
-For example:
+Что происходит с методами `filter` и `map`?  
+Они принимают **замыкания** в качестве аргументов.
+
+Замыкания — это **анонимные функции**, т.е. функции, не определённые через привычный синтаксис `fn`.  
+Они задаются через синтаксис `|args| body`, где `args` — аргументы, а `body` — тело функции.  
+Тело может быть как блоком кода, так и единственным выражением.
+
+Примеры:
 
 ```rust
-// An anonymous function that adds 1 to its argument
+// Анонимная функция, прибавляющая 1 к аргументу
 let add_one = |x| x + 1;
-// Could be written with a block too:
+// То же самое через блок
 let add_one = |x| { x + 1 };
 ```
 
-Closures can take more than one argument:
+Замыкания могут принимать несколько аргументов:
 
 ```rust
 let add = |x, y| x + y;
 let sum = add(1, 2);
 ```
 
-They can also capture variables from their environment:
+Они также могут захватывать переменные из окружения:
 
 ```rust
 let x = 42;
@@ -59,24 +61,28 @@ let add_x = |y| x + y;
 let sum = add_x(1);
 ```
 
-If necessary, you can specify the types of the arguments and/or the return type:
+При необходимости можно явно указать типы аргументов и/или возвращаемого значения:
 
 ```rust
-// Just the input type
+// Только тип аргумента
 let add_one = |x: i32| x + 1;
-// Or both input and output types, using the `fn` syntax
+// Или и аргумент, и возвращаемый тип — с использованием синтаксиса `fn`
 let add_one: fn(i32) -> i32 = |x| x + 1;
 ```
 
+---
+
 ## `collect`
 
-What happens when you're done transforming an iterator using combinators?\
-You either iterate over the transformed values using a `for` loop, or you collect them into a collection.
+Что делать после всех преобразований итератора с помощью комбинаторов?  
+Есть два варианта:
+- итерироваться по результату с помощью цикла `for`;
+- собрать результаты в коллекцию.
 
-The latter is done using the `collect` method.\
-`collect` consumes the iterator and collects its elements into a collection of your choice.
+Для второго варианта используется метод `collect`.  
+Он потребляет итератор и собирает его элементы в коллекцию указанного типа.
 
-For example, you can collect the squares of the even numbers into a `Vec`:
+Например, можно собрать квадраты чётных чисел в `Vec`:
 
 ```rust
 let numbers = vec![1, 2, 3, 4, 5];
@@ -86,22 +92,23 @@ let squares_of_evens: Vec<u32> = numbers.iter()
     .collect();
 ```
 
-`collect` is generic over its **return type**.\
-Therefore you usually need to provide a type hint to help the compiler infer the correct type.
-In the example above, we annotated the type of `squares_of_evens` to be `Vec<u32>`.
-Alternatively, you can use the **turbofish syntax** to specify the type:
+Метод `collect` является обобщённым по **типу результата**, поэтому часто нужно дать подсказку компилятору через аннотацию типа.  
+В примере выше мы указали, что результат должен быть `Vec<u32>`.
+
+Альтернативный вариант — использовать **синтаксис turbofish**:
 
 ```rust
 let squares_of_evens = numbers.iter()
     .filter(|&n| n % 2 == 0)
     .map(|&n| n * n)
-    // Turbofish syntax: `<method_name>::<type>()`
-    // It's called turbofish because `::<>` looks like a fish
+    // Синтаксис turbofish: `<метод>::<тип>()`
+    // Название появилось, потому что `::<>` похоже на рыбку
     .collect::<Vec<u32>>();
 ```
 
-## Further reading
+---
 
-- [`Iterator`'s documentation](https://doc.rust-lang.org/std/iter/trait.Iterator.html) gives you an
-  overview of the methods available for iterators in `std`.
-- [The `itertools` crate](https://docs.rs/itertools/) defines even **more** combinators for iterators.
+## Дополнительные материалы
+
+- [Документация трейта `Iterator`](https://doc.rust-lang.org/std/iter/trait.Iterator.html) — обзор методов, доступных для итераторов в стандартной библиотеке.
+- [Крейт `itertools`](https://docs.rs/itertools/) — определяет ещё больше комбинаторов для итераторов.

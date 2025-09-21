@@ -1,52 +1,48 @@
-# Epilogue
+# Эпилог
 
-Our tour of Rust ends here.\
-It has been quite extensive, but by no means exhaustive: Rust is a language with
-a large surface area, and an even larger ecosystem!\
-Don't let this scare you, though: there's **no need to learn everything**.
-You'll pick up whatever is necessary to be effective in the domain
-(backend, embedded, CLIs, GUIs, etc.) **while working on your projects**.
+Наше путешествие по Rust подходит к концу.  
+Оно получилось довольно обширным, но вовсе не исчерпывающим: Rust — это язык с большой площадью возможностей и ещё более обширной экосистемой!  
+Не стоит этого бояться: **нет необходимости знать всё**.  
+Вы будете осваивать именно то, что нужно для вашей области (бэкенд, встраиваемые системы, CLI, GUI и т. д.) **по мере работы над проектами**.
 
-In the end, there are no shortcuts: if you want to get good at something,
-you need to do it, over and over again. Throughout this course you wrote a fair
-amount of Rust, enough to get the language and its syntax flowing under your
-fingers. It'll take many more lines of code to feel it "yours", but that moment
-will come without a doubt if you keep practicing.
+В конечном счёте, коротких путей нет: если хочешь стать хорошим в чём-то, нужно этим заниматься снова и снова.  
+В течение этого курса вы написали немало кода на Rust — достаточно, чтобы почувствовать язык и его синтаксис в пальцах.  
+Понадобится ещё много строк кода, чтобы он стал «своим», но этот момент непременно наступит, если продолжать практиковаться.
 
-## Going further
+---
 
-Let's close with some pointers to additional resources that you might find
-useful as you move forward in your journey with Rust.
+## Дальнейшие шаги
 
-### Exercises
+Завершим список полезных ресурсов, к которым стоит обратиться, продолжая путь изучения Rust.
 
-You can find more exercises to practice Rust in the [`rustlings`](https://github.com/rust-lang/rustlings)
-project and on [exercism.io](https://exercism.io)'s Rust track.
+### Упражнения
 
-### Introductory material
+Больше практики можно найти в проекте [`rustlings`](https://github.com/rust-lang/rustlings)  
+и на Rust-треке сайта [exercism.io](https://exercism.io).
 
-Check out [the Rust book](https://doc.rust-lang.org/book/title-page.html) and
-["Programming Rust"](https://www.oreilly.com/library/view/programming-rust-2nd/9781492052586/)
-if you're looking for a different perspective on the same concepts we covered throughout this course.
-You'll certainly learn something new since they don't cover exactly the same topics; Rust has a lot of surface area!
+### Вводные материалы
 
-### Advanced material
+Загляните в [The Rust book](https://doc.rust-lang.org/book/title-page.html)  
+и книгу ["Programming Rust"](https://www.oreilly.com/library/view/programming-rust-2nd/9781492052586/),  
+если хотите взглянуть на знакомые концепции под другим углом.  
+Вы наверняка узнаете что-то новое, ведь они охватывают не те же самые темы: Rust очень многогранен!
 
-If you want to dive deeper into the language, refer to the [Rustonomicon](https://doc.rust-lang.org/nomicon/)
-and ["Rust for Rustaceans"](https://nostarch.com/rust-rustaceans).\
-The ["Decrusted" series](https://www.youtube.com/playlist?list=PLqbS7AVVErFirH9armw8yXlE6dacF-A6z) is another excellent
-resource to learn more about the internals of many of the most popular Rust libraries.
+### Продвинутые материалы
 
-### Domain-specific material
+Чтобы глубже погрузиться в язык, изучите [Rustonomicon](https://doc.rust-lang.org/nomicon/)  
+и книгу ["Rust for Rustaceans"](https://nostarch.com/rust-rustaceans).  
+Серия ["Decrusted"](https://www.youtube.com/playlist?list=PLqbS7AVVErFirH9armw8yXlE6dacF-A6z) — ещё один отличный ресурс,  
+позволяющий заглянуть во внутреннее устройство популярных библиотек Rust.
 
-If you want to use Rust for backend development,
-check out ["Zero to Production in Rust"](https://zero2prod.com).\
-If you want to use Rust for embedded development,
-check out the [Embedded Rust book](https://docs.rust-embedded.org/book/).
+### Материалы для конкретных областей
 
-### Masterclasses
+Если вы хотите использовать Rust для бэкенд-разработки,  
+ознакомьтесь с книгой ["Zero to Production in Rust"](https://zero2prod.com).  
+Если интересует встраиваемая разработка,  
+загляните в [Embedded Rust book](https://docs.rust-embedded.org/book/).
 
-You can then find resources on key topics that cut across domains.\
-For testing, check out
-["Advanced testing, going beyond the basics"](https://rust-exercises.com/advanced-testing/).\
-For telemetry, check out ["You can't fix what you can't see"](https://rust-exercises.com/telemetry/).
+### Мастер-классы
+
+Есть и ресурсы по ключевым темам, актуальным для разных областей.  
+По тестированию: ["Advanced testing, going beyond the basics"](https://rust-exercises.com/advanced-testing/).  
+По телеметрии: ["You can't fix what you can't see"](https://rust-exercises.com/telemetry/).

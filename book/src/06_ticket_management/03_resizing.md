@@ -1,25 +1,29 @@
-# Resizing
+# Изменение размера
 
-We said that `Vec` is a "growable" vector type, but what does that mean?
-What happens if you try to insert an element into a `Vec` that's already at maximum capacity?
+Мы сказали, что `Vec` — это «расширяемый» массив. Но что это значит?  
+Что произойдёт, если попытаться вставить элемент в `Vec`, который уже достиг максимальной ёмкости?
 
 ```rust
 let mut numbers = Vec::with_capacity(3);
 numbers.push(1);
 numbers.push(2);
-numbers.push(3); // Max capacity reached
-numbers.push(4); // What happens here?
+numbers.push(3); // Достигнута максимальная ёмкость
+numbers.push(4); // Что произойдёт здесь?
 ```
 
-The `Vec` will **resize** itself.\
-It will ask the allocator for a new (larger) chunk of heap memory, copy the elements over, and deallocate the old memory.
+`Vec` выполнит **изменение размера**:  
+он запросит у аллокатора новый (больший) участок памяти в куче, скопирует туда все элементы и освободит старую память.
 
-This operation can be expensive, as it involves a new memory allocation and copying all existing elements.
+Эта операция может быть дорогой, так как включает в себя новую аллокацию и копирование всех уже существующих элементов.
+
+---
 
 ## `Vec::with_capacity`
 
-If you have a rough idea of how many elements you'll store in a `Vec`, you can use the `Vec::with_capacity`
-method to pre-allocate enough memory upfront.\
-This can avoid a new allocation when the `Vec` grows, but it may waste memory if you overestimate actual usage.
+Если у вас есть примерное представление о том, сколько элементов будет храниться в `Vec`,  
+можно использовать метод `Vec::with_capacity`, чтобы заранее выделить достаточно памяти.
 
-Evaluate on a case-by-case basis.
+Это позволяет избежать повторной аллокации при росте `Vec`, но может привести к перерасходу памяти,  
+если реальное количество элементов окажется меньше ожидаемого.
+
+Стоит оценивать необходимость на каждом конкретном случае.

@@ -1,43 +1,49 @@
-# Ordering
+# Упорядочивание
 
-By moving from a `Vec` to a `HashMap` we have improved the performance of our ticket management system,
-and simplified our code in the process.\
-It's not all roses, though. When iterating over a `Vec`-backed store, we could be sure that the tickets
-would be returned in the order they were added.\
-That's not the case with a `HashMap`: you can iterate over the tickets, but the order is random.
+Переход с `Vec` на `HashMap` улучшил производительность нашей системы управления тикетами  
+и упростил код.
 
-We can recover a consistent ordering by switching from a `HashMap` to a `BTreeMap`.
+Но не всё так идеально. При итерации по хранилищу на базе `Vec` мы могли быть уверены,  
+что тикеты возвращаются в том порядке, в котором они были добавлены.  
+С `HashMap` такого гарантировать нельзя: порядок обхода будет случайным.
+
+Мы можем вернуть согласованный порядок, если перейдём от `HashMap` к `BTreeMap`.
+
+---
 
 ## `BTreeMap`
 
-A `BTreeMap` guarantees that entries are sorted by their keys.\
-This is useful when you need to iterate over the entries in a specific order, or if you need to
-perform range queries (e.g. "give me all tickets with an id between 10 and 20").
+`BTreeMap` гарантирует, что элементы будут отсортированы по ключам.
 
-Just like `HashMap`, you won't find trait bounds on the definition of `BTreeMap`.
-But you'll find trait bounds on its methods. Let's look at `insert`:
+Это полезно, если нужно обходить записи в определённом порядке или выполнять диапазонные запросы  
+(например: «дай все тикеты с id от 10 до 20»).
+
+Как и в случае с `HashMap`, в определении `BTreeMap` нет ограничений на типы,  
+но они есть у методов. Например, у `insert`:
 
 ```rust
-// `K` and `V` stand for the key and value types, respectively,
-// just like in `HashMap`.
+// `K` и `V` — это типы ключа и значения, как в HashMap
 impl<K, V> BTreeMap<K, V> {
     pub fn insert(&mut self, key: K, value: V) -> Option<V>
     where
         K: Ord,
     {
-        // implementation
+        // реализация
     }
 }
 ```
 
-`Hash` is no longer required. Instead, the key type must implement the `Ord` trait.
+Здесь уже не нужен `Hash`. Вместо этого ключ должен реализовывать трейт `Ord`.
+
+---
 
 ## `Ord`
 
-The `Ord` trait is used to compare values.\
-While `PartialEq` is used to compare for equality, `Ord` is used to compare for ordering.
+Трейт `Ord` используется для сравнения значений по порядку.
 
-It's defined in `std::cmp`:
+Если `PartialEq` проверяет равенство, то `Ord` — порядок.
+
+Он определён в `std::cmp`:
 
 ```rust
 pub trait Ord: Eq + PartialOrd {
@@ -45,14 +51,18 @@ pub trait Ord: Eq + PartialOrd {
 }
 ```
 
-The `cmp` method returns an `Ordering` enum, which can be one
-of `Less`, `Equal`, or `Greater`.\
-`Ord` requires that two other traits are implemented: `Eq` and `PartialOrd`.
+Метод `cmp` возвращает перечисление `Ordering`, которое может быть  
+`Less`, `Equal` или `Greater`.
+
+Для реализации `Ord` также требуется реализация трейтов `Eq` и `PartialOrd`.
+
+---
 
 ## `PartialOrd`
 
-`PartialOrd` is a weaker version of `Ord`, just like `PartialEq` is a weaker version of `Eq`.
-You can see why by looking at its definition:
+`PartialOrd` — «ослабленная» версия `Ord`, так же как `PartialEq` — ослабленная версия `Eq`.
+
+Определение:
 
 ```rust
 pub trait PartialOrd: PartialEq {
@@ -60,23 +70,24 @@ pub trait PartialOrd: PartialEq {
 }
 ```
 
-`PartialOrd::partial_cmp` returns an `Option`—it is not guaranteed that two values can
-be compared.\
-For example, `f32` doesn't implement `Ord` because `NaN` values are not comparable,
-the same reason why `f32` doesn't implement `Eq`.
+Метод `partial_cmp` возвращает `Option`, то есть сравнение может быть невозможным.
 
-## Implementing `Ord` and `PartialOrd`
+Например, тип `f32` не реализует `Ord`, потому что значения `NaN` несравнимы.  
+По этой же причине `f32` не реализует `Eq`.
 
-Both `Ord` and `PartialOrd` can be derived for your types:
+---
+
+## Реализация `Ord` и `PartialOrd`
+
+И `Ord`, и `PartialOrd` можно вывести автоматически через `derive`:
 
 ```rust
-// You need to add `Eq` and `PartialEq` too,
-// since `Ord` requires them.
+// Нужно добавить и Eq, и PartialEq, так как Ord от них зависит
 #[derive(Eq, PartialEq, Ord, PartialOrd)]
 struct TicketId(u64);
 ```
 
-If you choose (or need) to implement them manually, be careful:
+Если же вы выбираете (или вынуждены) реализовать их вручную, будьте осторожны:
 
-- `Ord` and `PartialOrd` must be consistent with `Eq` and `PartialEq`.
-- `Ord` and `PartialOrd` must be consistent with each other.
+- `Ord` и `PartialOrd` должны быть согласованы с `Eq` и `PartialEq`.
+- `Ord` и `PartialOrd` должны быть согласованы друг с другом.

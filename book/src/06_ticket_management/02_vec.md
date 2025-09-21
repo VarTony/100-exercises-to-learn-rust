@@ -1,7 +1,7 @@
-# Vectors
+# Векторы
 
-Arrays' strength is also their weakness: their size must be known upfront, at compile-time.
-If you try to create an array with a size that's only known at runtime, you'll get a compilation error:
+Сила массивов одновременно является их слабостью: их размер должен быть известен заранее, на этапе компиляции.  
+Если попытаться создать массив с размером, определяемым во время выполнения, возникнет ошибка компиляции:
 
 ```rust
 let n = 10;
@@ -17,19 +17,21 @@ error[E0435]: attempt to use a non-constant value in a constant
   |                    ^ non-constant value
 ```
 
-Arrays wouldn't work for our ticket management system—we don't know how many tickets we'll need to store at compile-time.
-This is where `Vec` comes in.
+Массивы не подходят для нашей системы управления тикетами — на этапе компиляции мы не знаем, сколько именно тикетов придётся хранить.  
+Именно здесь на помощь приходит `Vec`.
+
+---
 
 ## `Vec`
 
-`Vec` is a growable array type, provided by the standard library.\
-You can create an empty array using the `Vec::new` function:
+`Vec` — это динамический (изменяемого размера) массив, предоставляемый стандартной библиотекой.  
+Создать пустой вектор можно с помощью функции `Vec::new`:
 
 ```rust
 let mut numbers: Vec<u32> = Vec::new();
 ```
 
-You would then push elements into the vector using the `push` method:
+Элементы добавляются в конец вектора методом `push`:
 
 ```rust
 numbers.push(1);
@@ -37,16 +39,17 @@ numbers.push(2);
 numbers.push(3);
 ```
 
-New values are added to the end of the vector.\
-You can also create an initialized vector using the `vec!` macro, if you know the values at creation time:
+Можно сразу инициализировать вектор значениями с помощью макроса `vec!`, если они известны заранее:
 
 ```rust
 let numbers = vec![1, 2, 3];
 ```
 
-## Accessing elements
+---
 
-The syntax for accessing elements is the same as with arrays:
+## Доступ к элементам
+
+Синтаксис доступа к элементам такой же, как у массивов:
 
 ```rust
 let numbers = vec![1, 2, 3];
@@ -55,25 +58,26 @@ let second = numbers[1];
 let third = numbers[2];
 ```
 
-The index must be of type `usize`.\
-You can also use the `get` method, which returns an `Option<&T>`:
+Индекс должен быть типа `usize`.  
+Также можно использовать метод `get`, который возвращает `Option<&T>`:
 
 ```rust
 let numbers = vec![1, 2, 3];
 assert_eq!(numbers.get(0), Some(&1));
-// You get a `None` if you try to access an out-of-bounds index
-// rather than a panic.
+// При выходе за границы вместо паники возвращается `None`
 assert_eq!(numbers.get(3), None);
 ```
 
-Access is bounds-checked, just like element access with arrays. It has O(1) complexity.
+Доступ сопровождается проверкой границ, как и у массивов. Сложность — `O(1)`.
 
-## Memory layout
+---
 
-`Vec` is a heap-allocated data structure.\
-When you create a `Vec`, it allocates memory on the heap to store the elements.
+## Размещение в памяти
 
-If you run the following code:
+`Vec` — это структура данных, хранящая элементы в куче (heap).  
+При создании `Vec` выделяется память в куче для размещения элементов.
+
+Пример:
 
 ```rust
 let mut numbers = Vec::with_capacity(3);
@@ -81,7 +85,7 @@ numbers.push(1);
 numbers.push(2);
 ```
 
-you'll get the following memory layout:
+Память будет выглядеть так:
 
 ```text
       +---------+--------+----------+
@@ -89,21 +93,20 @@ Stack | pointer | length | capacity |
       |  |      |   2    |    3     |
       +--|------+--------+----------+
          |
-         |
          v
        +---+---+---+
 Heap:  | 1 | 2 | ? |
        +---+---+---+
 ```
 
-`Vec` keeps track of three things:
+`Vec` хранит три значения:
 
-- The **pointer** to the heap region you reserved.
-- The **length** of the vector, i.e. how many elements are in the vector.
-- The **capacity** of the vector, i.e. the number of elements that can fit in the space reserved on the heap.
+- **Указатель** на область памяти в куче.
+- **Длину** вектора — количество элементов в нём.
+- **Ёмкость** — сколько элементов помещается в выделенной памяти.
 
-This layout should look familiar: it's exactly the same as `String`!\
-That's not a coincidence: `String` is defined as a vector of bytes, `Vec<u8>`, under the hood:
+Эта схема должна казаться знакомой: именно так устроен `String`!  
+И это не случайность: под капотом `String` — это вектор байтов `Vec<u8>`:
 
 ```rust
 pub struct String {

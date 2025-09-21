@@ -1,13 +1,13 @@
 # `impl Trait`
 
-`TicketStore::to_dos` returns a `Vec<&Ticket>`.\
-That signature introduces a new heap allocation every time `to_dos` is called, which may be unnecessary depending
-on what the caller needs to do with the result.
-It'd be better if `to_dos` returned an iterator instead of a `Vec`, thus empowering the caller to decide whether to
-collect the results into a `Vec` or just iterate over them.
+Метод `TicketStore::to_dos` возвращает `Vec<&Ticket>`.  
+Такой подход каждый раз при вызове `to_dos` создаёт новое выделение памяти в куче, что может быть лишним —  
+всё зависит от того, что именно нужно вызывающему.
 
-That's tricky though!
-What's the return type of `to_dos`, as implemented below?
+Было бы лучше, если бы `to_dos` возвращал итератор вместо `Vec`, предоставляя вызывающему свободу выбора:  
+собрать результат в `Vec` или просто пройтись по нему.
+
+Но тут возникает вопрос: какой будет возвращаемый тип у `to_dos` в реализации ниже?
 
 ```rust
 impl TicketStore {
@@ -17,27 +17,32 @@ impl TicketStore {
 }
 ```
 
-## Unnameable types
+---
 
-The `filter` method returns an instance of `std::iter::Filter`, which has the following definition:
+## Неназываемые типы
+
+Метод `filter` возвращает экземпляр `std::iter::Filter`, определённый так:
 
 ```rust
-pub struct Filter<I, P> { /* fields omitted */ }
+pub struct Filter<I, P> { /* поля опущены */ }
 ```
 
-where `I` is the type of the iterator being filtered on and `P` is the predicate used to filter the elements.\
-We know that `I` is `std::slice::Iter<'_, Ticket>` in this case, but what about `P`?\
-`P` is a closure, an **anonymous function**. As the name suggests, closures don't have a name,
-so we can't write them down in our code.
+- `I` — тип исходного итератора (в нашем случае `std::slice::Iter<'_, Ticket>`).
+- `P` — это предикат, используемый для фильтрации.
 
-Rust has a solution for this: **impl Trait**.
+А предикат у нас — замыкание, т.е. **анонимная функция**.  
+Анонимные функции не имеют имени, поэтому мы не можем явно указать их тип в коде.
+
+Для этого Rust предоставляет решение: **`impl Trait`**.
+
+---
 
 ## `impl Trait`
 
-`impl Trait` is a feature that allows you to return a type without specifying its name.
-You just declare what trait(s) the type implements, and Rust figures out the rest.
+`impl Trait` позволяет возвращать тип, не указывая его имя.  
+Достаточно лишь указать, какой трейт (или трейты) он реализует, а остальное компилятор сделает сам.
 
-In this case, we want to return an iterator of references to `Ticket`s:
+В нашем случае нужно вернуть итератор ссылок на `Ticket`:
 
 ```rust
 impl TicketStore {
@@ -47,23 +52,26 @@ impl TicketStore {
 }
 ```
 
-That's it!
+Вот и всё!
 
-## Generic?
+---
 
-`impl Trait` in return position is **not** a generic parameter.
+## Это дженерик?
 
-Generics are placeholders for types that are filled in by the caller of the function.
-A function with a generic parameter is **polymorphic**: it can be called with different types, and the compiler will generate
-a different implementation for each type.
+Нет, `impl Trait` в позиции возвращаемого значения — **не** дженерик.
 
-That's not the case with `impl Trait`.
-The return type of a function with `impl Trait` is **fixed** at compile time, and the compiler will generate
-a single implementation for it.
-This is why `impl Trait` is also called **opaque return type**: the caller doesn't know the exact type of the return value,
-only that it implements the specified trait(s). But the compiler knows the exact type, there is no polymorphism involved.
+- Дженерики — это плейсхолдеры для типов, которые задаются вызывающим.  
+  Функция с дженериком — **полиморфная**: её можно вызвать с разными типами, и компилятор создаст реализацию для каждого.
+- В случае с `impl Trait` возвращаемый тип **фиксирован на этапе компиляции**.  
+  Компилятор создаёт ровно одну реализацию, никакого полиморфизма здесь нет.
+
+Поэтому `impl Trait` ещё называют **opaque return type** (непрозрачный возвращаемый тип):  
+вызывающий не знает точного типа, только то, что он реализует заданные трейты.  
+Но компилятор знает точный тип, и этого достаточно.
+
+---
 
 ## RPIT
 
-If you read RFCs or deep-dives about Rust, you might come across the acronym **RPIT**.\
-It stands for **"Return Position Impl Trait"** and refers to the use of `impl Trait` in return position.
+В статьях и RFC вы можете встретить аббревиатуру **RPIT**.  
+Она расшифровывается как **Return Position Impl Trait** — использование `impl Trait` в позиции возвращаемого значения.

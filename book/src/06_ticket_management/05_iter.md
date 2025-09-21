@@ -1,42 +1,47 @@
 # `.iter()`
 
-`IntoIterator` **consumes** `self` to create an iterator.
+`IntoIterator` **потребляет** `self`, чтобы создать итератор.
 
-This has its benefits: you get **owned** values from the iterator.
-For example: if you call `.into_iter()` on a `Vec<Ticket>` you'll get an iterator that returns `Ticket` values.
+У этого есть плюс: итератор возвращает **владение** элементами.  
+Например, вызвав `.into_iter()` на `Vec<Ticket>`, вы получите итератор, который выдаёт значения `Ticket`.
 
-That's also its downside: you can no longer use the original collection after calling `.into_iter()` on it.
-Quite often you want to iterate over a collection without consuming it, looking at **references** to the values instead.
-In the case of `Vec<Ticket>`, you'd want to iterate over `&Ticket` values.
+Но есть и минус: после вызова `.into_iter()` исходную коллекцию больше нельзя использовать.  
+Часто же нужно пройтись по коллекции без её потребления — смотреть только на **ссылки** на элементы.  
+В случае с `Vec<Ticket>` это будут значения `&Ticket`.
 
-Most collections expose a method called `.iter()` that returns an iterator over references to the collection's elements.
-For example:
+Большинство коллекций имеют метод `.iter()`, который возвращает итератор по ссылкам на элементы коллекции.  
+Пример:
 
 ```rust
 let numbers: Vec<u32> = vec![1, 2];
-// `n` has type `&u32` here
+// Здесь `n` имеет тип `&u32`
 for n in numbers.iter() {
     // [...]
 }
 ```
 
-This pattern can be simplified by implementing `IntoIterator` for a **reference to the collection**.
-In our example above, that would be `&Vec<Ticket>`.\
-The standard library does this, that's why the following code works:
+---
+
+Этот приём упрощается за счёт реализации `IntoIterator` для **ссылки на коллекцию**.  
+В нашем примере это будет `&Vec<Ticket>`.
+
+Стандартная библиотека так и делает, поэтому следующий код работает:
 
 ```rust
 let numbers: Vec<u32> = vec![1, 2];
-// `n` has type `&u32` here
-// We didn't have to call `.iter()` explicitly
-// It was enough to use `&numbers` in the `for` loop
+// Здесь `n` имеет тип `&u32`
+// Мы не вызывали `.iter()` явно
+// Достаточно было использовать `&numbers` в цикле `for`
 for n in &numbers {
     // [...]
 }
 ```
 
-It's idiomatic to provide both options:
+---
 
-- An implementation of `IntoIterator` for a reference to the collection.
-- An `.iter()` method that returns an iterator over references to the collection's elements.
+Идиоматично предоставлять оба варианта:
 
-The former is convenient in `for` loops, the latter is more explicit and can be used in other contexts.
+- Реализацию `IntoIterator` для ссылки на коллекцию.
+- Метод `.iter()`, который возвращает итератор по ссылкам на элементы.
+
+Первый удобен в циклах `for`, второй более явный и может использоваться в других контекстах.

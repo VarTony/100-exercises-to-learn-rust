@@ -1,6 +1,6 @@
-# Slices
+# Срезы (Slices)
 
-Let's go back to the memory layout of a `Vec`:
+Вернёмся к схеме размещения в памяти `Vec`:
 
 ```rust
 let mut numbers = Vec::with_capacity(3);
@@ -14,62 +14,64 @@ Stack | pointer | length | capacity |
       |  |      |   2    |    3     |
       +--|------+--------+----------+
          |
-         |
          v
        +---+---+---+
 Heap:  | 1 | 2 | ? |
        +---+---+---+
 ```
 
-We already remarked how `String` is just a `Vec<u8>` in disguise.\
-The similarity should prompt you to ask: "What's the equivalent of `&str` for `Vec`?"
+Мы уже отмечали, что `String` на самом деле — это просто обёртка над `Vec<u8>`.  
+И естественный вопрос: «А какой эквивалент у `&str` для `Vec`?»
+
+---
 
 ## `&[T]`
 
-`[T]` is a **slice** of a contiguous sequence of elements of type `T`.\
-It's most commonly used in its borrowed form, `&[T]`.
+`[T]` — это **срез** непрерывной последовательности элементов типа `T`.  
+Чаще всего используется в заимствованной форме: `&[T]`.
 
-There are various ways to create a slice reference from a `Vec`:
+Создать ссылку на срез из `Vec` можно разными способами:
 
 ```rust
 let numbers = vec![1, 2, 3];
-// Via index syntax
+// Через индексный синтаксис
 let slice: &[i32] = &numbers[..];
-// Via a method
+// Через метод
 let slice: &[i32] = numbers.as_slice();
-// Or for a subset of the elements
+// Или только для части элементов
 let slice: &[i32] = &numbers[1..];
 ```
 
-`Vec` implements the `Deref` trait using `[T]` as the target type, so you can use slice methods on a `Vec` directly
-thanks to deref coercion:
+`Vec` реализует трейт `Deref` с целевым типом `[T]`,  
+поэтому методы срезов можно вызывать напрямую на `Vec` благодаря deref coercion:
 
 ```rust
 let numbers = vec![1, 2, 3];
-// Surprise, surprise: `iter` is not a method on `Vec`!
-// It's a method on `&[T]`, but you can call it on a `Vec` 
-// thanks to deref coercion.
+// На самом деле `iter` — это метод `&[T]`, 
+// но его можно вызывать на `Vec` через deref coercion.
 let sum: i32 = numbers.iter().sum();
 ```
 
-### Memory layout
+---
 
-A `&[T]` is a **fat pointer**, just like `&str`.\
-It consists of a pointer to the first element of the slice and the length of the slice.
+## Размещение в памяти
 
-If you have a `Vec` with three elements:
+`&[T]` — это **fat pointer**, как и `&str`.  
+Он состоит из указателя на первый элемент среза и длины среза.
+
+Пример: пусть есть `Vec` из трёх элементов:
 
 ```rust
 let numbers = vec![1, 2, 3];
 ```
 
-and then create a slice reference:
+Если создать срез:
 
 ```rust
 let slice: &[i32] = &numbers[1..];
 ```
 
-you'll get this memory layout:
+то получим такую схему памяти:
 
 ```text
                   numbers                          slice
@@ -88,19 +90,23 @@ Heap:    | 1 | 2 | 3 | ? |                      |
                +--------------------------------+
 ```
 
-### `&Vec<T>` vs `&[T]`
+---
 
-When you need to pass an immutable reference to a `Vec` to a function, prefer `&[T]` over `&Vec<T>`.\
-This allows the function to accept any kind of slice, not necessarily one backed by a `Vec`.
+## `&Vec<T>` vs `&[T]`
 
-For example, you can then pass a subset of the elements in a `Vec`.
-But it goes further than that—you could also pass a **slice of an array**:
+Когда нужно передать функцию неизменяемую ссылку на `Vec`, лучше использовать `&[T]`, а не `&Vec<T>`.
+
+Это позволит функции принимать любой срез, а не только тот, что построен на базе `Vec`.
+
+Например, можно передать подмножество элементов вектора.  
+Но этим дело не ограничивается: можно также передать **срез массива**:
 
 ```rust
 let array = [1, 2, 3];
 let slice: &[i32] = &array;
 ```
 
-Array slices and `Vec` slices are the same type: they're fat pointers to a contiguous sequence of elements.
-In the case of arrays, the pointer points to the stack rather than the heap, but that doesn't matter
-when it comes to using the slice.
+Срезы массива и срезы вектора имеют один и тот же тип: это fat pointer на непрерывную последовательность элементов.  
+Разница лишь в том, что у массивов указатель ссылается на стек, а у `Vec` — на кучу.  
+С точки зрения работы со срезами это не имеет значения.
+

@@ -1,18 +1,17 @@
-# Intro
+# Введение
 
-In the previous chapter we modelled `Ticket` in a vacuum: we defined its fields and their constraints, we learned
-how to best represent them in Rust, but we didn't consider how `Ticket` fits into a larger system.
-We'll use this chapter to build a simple workflow around `Ticket`, introducing a (rudimentary) management system to
-store and retrieve tickets.
+В предыдущей главе мы моделировали `Ticket` в вакууме: определили его поля и их ограничения,  
+разобрались, как лучше всего представить их в Rust, но не подумали о том, как `Ticket` вписывается в более крупную систему.  
+В этой главе мы построим простой рабочий процесс вокруг `Ticket`, создав (пока что примитивную) систему управления для хранения и извлечения тикетов.
 
-The task will give us an opportunity to explore new Rust concepts, such as:
+Эта задача даст нам возможность познакомиться с новыми концепциями Rust, такими как:
 
-- Stack-allocated arrays
-- `Vec`, a growable array type
-- `Iterator` and `IntoIterator`, for iterating over collections
-- Slices (`&[T]`), to work with parts of a collection
-- Lifetimes, to describe how long references are valid
-- `HashMap` and `BTreeMap`, two key-value data structures
-- `Eq` and `Hash`, to compare keys in a `HashMap`
-- `Ord` and `PartialOrd`, to work with a `BTreeMap`
-- `Index` and `IndexMut`, to access elements in a collection
+- Массивы, выделяемые на стеке
+- `Vec` — массив переменного размера
+- `Iterator` и `IntoIterator` — для обхода коллекций
+- Срезы (`&[T]`), чтобы работать с частями коллекции
+- Времена жизни (lifetimes), описывающие, как долго ссылки остаются валидными
+- `HashMap` и `BTreeMap` — две структуры данных «ключ–значение»
+- `Eq` и `Hash` — для сравнения ключей в `HashMap`
+- `Ord` и `PartialOrd` — для работы с `BTreeMap`
+- `Index` и `IndexMut` — для доступа к элементам коллекций

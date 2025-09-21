@@ -1,16 +1,16 @@
 # `HashMap`
 
-Our implementation of `Index`/`IndexMut` is not ideal: we need to iterate over the entire
-`Vec` to retrieve a ticket by id; the algorithmic complexity is `O(n)`, where
-`n` is the number of tickets in the store.
+Наша реализация `Index`/`IndexMut` неидеальна: чтобы получить тикет по `id`,  
+приходится проходить весь `Vec`. Алгоритмическая сложность такого поиска — `O(n)`,  
+где `n` — количество тикетов в хранилище.
 
-We can do better by using a different data structure for storing tickets: a `HashMap<K, V>`.
+Можно сделать лучше, если хранить тикеты в другой структуре данных: `HashMap<K, V>`.
 
 ```rust
 use std::collections::HashMap;
 
-// Type inference lets us omit an explicit type signature (which
-// would be `HashMap<String, String>` in this example).
+// Типы ключа и значения выводятся автоматически
+// (в данном случае это HashMap<String, String>)
 let mut book_reviews = HashMap::new();
 
 book_reviews.insert(
@@ -19,19 +19,21 @@ book_reviews.insert(
 );
 ```
 
-`HashMap` works with key-value pairs. It's generic over both: `K` is the generic
-parameter for the key type, while `V` is the one for the value type.
+`HashMap` работает с парами «ключ–значение». Он обобщён по обоим параметрам:  
+`K` — это тип ключа, `V` — тип значения.
 
-The expected cost of insertions, retrievals and removals is **constant**, `O(1)`.
-That sounds perfect for our usecase, doesn't it?
+Ожидаемая стоимость вставок, выборки и удаления элементов — **константная**, `O(1)`.  
+Это идеально подходит для нашего случая, не так ли?
 
-## Key requirements
+---
 
-There are no trait bounds on `HashMap`'s struct definition, but you'll find some
-on its methods. Let's look at `insert`, for example:
+## Требования к ключам
+
+У структуры `HashMap` нет ограничений на типы в определении,  
+но они появляются у её методов. Например, у метода `insert`:
 
 ```rust
-// Slightly simplified
+// Немного упрощено
 impl<K, V> HashMap<K, V>
 where
     K: Eq + Hash,
@@ -42,31 +44,33 @@ where
 }
 ```
 
-The key type must implement the `Eq` and `Hash` traits.\
-Let's dig into those two.
+Тип ключа обязан реализовывать трейты `Eq` и `Hash`.  
+Разберёмся, зачем именно.
+
+---
 
 ## `Hash`
 
-A hashing function (or hasher) maps a potentially infinite set of a values (e.g.
-all possible strings) to a bounded range (e.g. a `u64` value).\
-There are many different hashing functions around, each with different properties
-(speed, collision risk, reversibility, etc.).
+Хэш-функция отображает потенциально бесконечное множество значений (например, все возможные строки)  
+в ограниченный диапазон (например, `u64`).
 
-A `HashMap`, as the name suggests, uses a hashing function behind the scene.
-It hashes your key and then uses that hash to store/retrieve the associated value.
-This strategy requires the key type must be hashable, hence the `Hash` trait bound on `K`.
+Хэш-функций существует множество, с разными свойствами: скорость, вероятность коллизий, обратимость и т.д.
 
-You can find the `Hash` trait in the `std::hash` module:
+`HashMap`, как видно из названия, использует хэширование:  
+ключ преобразуется в хэш, и именно он используется для размещения и поиска значения.  
+Значит, ключ должен быть хэшируемым — отсюда требование трейта `Hash`.
+
+Трейт `Hash` определён в модуле `std::hash`:
 
 ```rust
 pub trait Hash {
-    // Required method
+    // Обязательный метод
     fn hash<H>(&self, state: &mut H)
        where H: Hasher;
 }
 ```
 
-You will rarely implement `Hash` manually. Most of the times you'll derive it:
+Обычно `Hash` не реализуют вручную. Чаще всего его просто добавляют через `derive`:
 
 ```rust
 #[derive(Hash)]
@@ -76,30 +80,34 @@ struct Person {
 }
 ```
 
+---
+
 ## `Eq`
 
-`HashMap` must be able to compare keys for equality. This is particularly important
-when dealing with hash collisions—i.e. when two different keys hash to the same value.
+`HashMap` должен уметь сравнивать ключи на равенство.  
+Это особенно важно при хэш-коллизиях (разные ключи могут давать одинаковый хэш).
 
-You may wonder: isn't that what the `PartialEq` trait is for? Almost!\
-`PartialEq` is not enough for `HashMap` because it doesn't guarantee reflexivity, i.e. `a == a` is always `true`.\
-For example, floating point numbers (`f32` and `f64`) implement `PartialEq`,
-but they don't satisfy the reflexivity property: `f32::NAN == f32::NAN` is `false`.\
-Reflexivity is crucial for `HashMap` to work correctly: without it, you wouldn't be able to retrieve a value
-from the map using the same key you used to insert it.
+Можно подумать: а разве для этого не существует трейт `PartialEq`? Почти.  
+`PartialEq` не гарантирует рефлексивности, т.е. того, что `a == a` всегда `true`.
 
-The `Eq` trait extends `PartialEq` with the reflexivity property:
+Например, числа с плавающей точкой (`f32` и `f64`) реализуют `PartialEq`,  
+но не удовлетворяют рефлексивности: `f32::NAN == f32::NAN` возвращает `false`.
+
+Для корректной работы `HashMap` рефлексивность обязательна,  
+иначе мы могли бы не найти значение по тому же ключу, под которым его положили.
+
+Трейт `Eq` расширяет `PartialEq`, гарантируя рефлексивность:
 
 ```rust
 pub trait Eq: PartialEq {
-    // No additional methods
+    // Без дополнительных методов
 }
 ```
 
-It's a marker trait: it doesn't add any new methods, it's just a way for you to say to the compiler
-that the equality logic implemented in `PartialEq` is reflexive.
+Это маркерный трейт: он не добавляет новых методов, а лишь говорит компилятору,  
+что логика равенства из `PartialEq` — рефлексивна.
 
-You can derive `Eq` automatically when you derive `PartialEq`:
+Чаще всего `Eq` выводят автоматически вместе с `PartialEq`:
 
 ```rust
 #[derive(PartialEq, Eq)]
@@ -109,8 +117,12 @@ struct Person {
 }
 ```
 
-## `Eq` and `Hash` are linked
+---
 
-There is an implicit contract between `Eq` and `Hash`: if two keys are equal, their hashes must be equal too.
-This is crucial for `HashMap` to work correctly. If you break this contract, you'll get nonsensical results
-when using `HashMap`.
+## Связь `Eq` и `Hash`
+
+Между `Eq` и `Hash` существует неявный контракт:  
+если два ключа равны, то их хэши тоже должны быть равны.
+
+Это фундаментальное требование для корректной работы `HashMap`.  
+Если нарушить контракт, результаты работы с `HashMap` будут некорректными.

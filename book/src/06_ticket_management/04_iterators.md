@@ -1,27 +1,29 @@
-# Iteration
+# Итерация
 
-During the very first exercises, you learned that Rust lets you iterate over collections using `for` loops.
-We were looking at ranges at that point (e.g. `0..5`), but the same holds true for collections like arrays and vectors.
+В самых первых упражнениях вы узнали, что Rust позволяет итерироваться по коллекциям с помощью цикла `for`.  
+Тогда мы работали с диапазонами (например, `0..5`), но то же самое справедливо и для коллекций вроде массивов и векторов.
 
 ```rust
-// It works for `Vec`s
+// Работает с `Vec`
 let v = vec![1, 2, 3];
 for n in v {
-    println!("{}", n);
+println!("{}", n);
 }
 
-// It also works for arrays
+// Работает и с массивами
 let a: [u32; 3] = [1, 2, 3];
 for n in a {
-    println!("{}", n);
+println!("{}", n);
 }
 ```
 
-It's time to understand how this works under the hood.
+Теперь разберёмся, как это работает «под капотом».
 
-## `for` desugaring
+---
 
-Every time you write a `for` loop in Rust, the compiler _desugars_ it into the following code:
+## Десугаринг `for`
+
+Каждый раз, когда вы пишете цикл `for` в Rust, компилятор **десахаризует** его (раскрывает синтаксический сахар) в следующий код:
 
 ```rust
 let mut iter = IntoIterator::into_iter(v);
@@ -35,14 +37,15 @@ loop {
 }
 ```
 
-`loop` is another looping construct, on top of `for` and `while`.\
-A `loop` block will run forever, unless you explicitly `break` out of it.
+`loop` — это ещё одна конструкция цикла, наряду с `for` и `while`.  
+Блок `loop` выполняется бесконечно, пока вы явно не выйдете из него через `break`.
 
-## `Iterator` trait
+---
 
-The `next` method in the previous code snippet comes from the `Iterator` trait.
-The `Iterator` trait is defined in Rust's standard library and provides a shared interface for
-types that can produce a sequence of values:
+## Трейт `Iterator`
+
+Метод `next` в примере выше берётся из трейта `Iterator`.  
+`Iterator` определён в стандартной библиотеке Rust и предоставляет общий интерфейс для типов, которые могут выдавать последовательность значений:
 
 ```rust
 trait Iterator {
@@ -51,19 +54,20 @@ trait Iterator {
 }
 ```
 
-The `Item` associated type specifies the type of the values produced by the iterator.
+- Ассоциированный тип `Item` задаёт тип значений, производимых итератором.
+- Метод `next` возвращает следующее значение последовательности:
+    - `Some(value)` — если значение есть;
+    - `None` — если значения закончились.
 
-`next` returns the next value in the sequence.\
-It returns `Some(value)` if there's a value to return, and `None` when there isn't.
+Важно: нет гарантии, что итератор действительно исчерпан при первом `None`.  
+Это гарантировано только если итератор реализует более строгий трейт [`FusedIterator`](https://doc.rust-lang.org/std/iter/trait.FusedIterator.html).
 
-Be careful: there is no guarantee that an iterator is exhausted when it returns `None`. That's only
-guaranteed if the iterator implements the (more restrictive)
-[`FusedIterator`](https://doc.rust-lang.org/std/iter/trait.FusedIterator.html) trait.
+---
 
-## `IntoIterator` trait
+## Трейт `IntoIterator`
 
-Not all types implement `Iterator`, but many can be converted into a type that does.\
-That's where the `IntoIterator` trait comes in:
+Не все типы реализуют `Iterator`, но многие могут быть преобразованы в тип, который его реализует.  
+Для этого существует трейт `IntoIterator`:
 
 ```rust
 trait IntoIterator {
@@ -73,18 +77,20 @@ trait IntoIterator {
 }
 ```
 
-The `into_iter` method consumes the original value and returns an iterator over its elements.\
-A type can only have one implementation of `IntoIterator`: there can be no ambiguity as to what `for` should desugar to.
+- Метод `into_iter` потребляет исходное значение и возвращает итератор по его элементам.
+- Для каждого типа может быть только одна реализация `IntoIterator` — чтобы у компилятора не было неоднозначности при раскрытии `for`.
 
-One detail: every type that implements `Iterator` automatically implements `IntoIterator` as well.
-They just return themselves from `into_iter`!
+Отдельная деталь: любой тип, реализующий `Iterator`, автоматически реализует и `IntoIterator`.  
+В этом случае `into_iter` просто возвращает сам себя.
 
-## Bounds checks
+---
 
-Iterating over iterators has a nice side effect: you can't go out of bounds, by design.\
-This allows Rust to remove bounds checks from the generated machine code, making iteration faster.
+## Проверки границ
 
-In other words,
+Итерация через итераторы имеет важное свойство: выйти за границы невозможно по определению.  
+Благодаря этому Rust может убрать проверки границ из сгенерированного машинного кода, что делает итерацию быстрее.
+
+Иными словами,
 
 ```rust
 let v = vec![1, 2, 3];
@@ -93,7 +99,7 @@ for n in v {
 }
 ```
 
-is usually faster than
+обычно работает быстрее, чем
 
 ```rust
 let v = vec![1, 2, 3];
@@ -102,6 +108,5 @@ for i in 0..v.len() {
 }
 ```
 
-There are exceptions to this rule: the compiler can sometimes prove that you're not going out of bounds even
-with manual indexing, thus removing the bounds checks anyway. But in general, prefer iteration to indexing
-where possible.
+Есть исключения: иногда компилятор может доказать, что вы не выходите за границы даже при ручной индексации, и убрать проверки.  
+Но в целом — где возможно, отдавайте предпочтение итерации вместо индексации.

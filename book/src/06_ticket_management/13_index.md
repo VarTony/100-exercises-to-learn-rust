@@ -1,37 +1,37 @@
-# Indexing
+# Индексация
 
-`TicketStore::get` returns an `Option<&Ticket>` for a given `TicketId`.\
-We've seen before how to access elements of arrays and vectors using Rust's
-indexing syntax:
+Метод `TicketStore::get` возвращает `Option<&Ticket>` по заданному `TicketId`.  
+Мы уже видели, как обращаться к элементам массивов и векторов с помощью синтаксиса индексации в Rust:
 
 ```rust
 let v = vec![0, 1, 2];
 assert_eq!(v[0], 0);
 ```
 
-How can we provide the same experience for `TicketStore`?\
-You guessed right: we need to implement a trait, `Index`!
+Как сделать то же самое для `TicketStore`?  
+Правильно: нужно реализовать трейт `Index`!
+
+---
 
 ## `Index`
 
-The `Index` trait is defined in Rust's standard library:
+Трейт `Index` определён в стандартной библиотеке Rust:
 
 ```rust
-// Slightly simplified
-pub trait Index<Idx>
-{
-    type Output;
+// Немного упрощено
+pub trait Index<Idx> {
+type Output;
 
-    // Required method
+    // Обязательный метод
     fn index(&self, index: Idx) -> &Self::Output;
 }
 ```
 
-It has:
+У него есть:
 
-- One generic parameter, `Idx`, to represent the index type
-- One associated type, `Output`, to represent the type we retrieved using the index
+- Один дженерик-параметр `Idx` — тип индекса
+- Один ассоциированный тип `Output` — тип значения, возвращаемого по индексу
 
-Notice how the `index` method doesn't return an `Option`. The assumption is that
-`index` will panic if you try to access an element that's not there, as it happens
-for array and vec indexing.
+Обратите внимание: метод `index` **не** возвращает `Option`.  
+Предполагается, что он будет **паниковать**, если элемента по индексу не существует —  
+ровно так же, как это происходит при индексации массивов и векторов.

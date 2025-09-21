@@ -1,7 +1,8 @@
-# `impl Trait` in argument position
+# `impl Trait` в позиции аргумента
 
-In the previous section, we saw how `impl Trait` can be used to return a type without specifying its name.\
-The same syntax can also be used in **argument position**:
+В предыдущем разделе мы увидели, как `impl Trait` можно использовать в позиции возвращаемого значения,  
+чтобы не указывать конкретный тип.  
+Тот же синтаксис можно применять и в **позиции аргумента**:
 
 ```rust
 fn print_iter(iter: impl Iterator<Item = i32>) {
@@ -11,8 +12,9 @@ fn print_iter(iter: impl Iterator<Item = i32>) {
 }
 ```
 
-`print_iter` takes an iterator of `i32`s and prints each element.\
-When used in **argument position**, `impl Trait` is equivalent to a generic parameter with a trait bound:
+Функция `print_iter` принимает итератор по `i32` и выводит каждый элемент.
+
+Когда `impl Trait` используется в позиции аргумента, он эквивалентен дженерику с ограничением по трейту:
 
 ```rust
 fn print_iter<T>(iter: T) 
@@ -25,8 +27,12 @@ where
 }
 ```
 
-## Downsides
+---
 
-As a rule of thumb, prefer generics over `impl Trait` in argument position.\
-Generics allow the caller to explicitly specify the type of the argument, using the turbofish syntax (`::<>`),
-which can be useful for disambiguation. That's not the case with `impl Trait`.
+## Недостатки
+
+Как общее правило, в позиции аргумента предпочтительнее использовать **дженерики**, а не `impl Trait`.
+
+- Дженерики позволяют вызывающему явно указать тип аргумента через turbofish-синтаксис (`::<>`),  
+  что полезно для устранения неоднозначностей.
+- С `impl Trait` такой возможности нет.

@@ -1,14 +1,14 @@
-# Lifetimes
+# Времена жизни (Lifetimes)
 
-Let's try to complete the previous exercise by adding an implementation of `IntoIterator` for `&TicketStore`, for
-maximum convenience in `for` loops.
+Давайте завершим предыдущее упражнение, добавив реализацию `IntoIterator` для `&TicketStore`,  
+чтобы сделать использование в циклах `for` максимально удобным.
 
-Let's start by filling in the most "obvious" parts of the implementation:
+Начнём с самых «очевидных» частей реализации:
 
 ```rust
 impl IntoIterator for &TicketStore {
-    type Item = &Ticket;
-    type IntoIter = // What goes here?
+type Item = &Ticket;
+type IntoIter = // Что здесь указать?
 
     fn into_iter(self) -> Self::IntoIter {
         self.tickets.iter()
@@ -16,51 +16,66 @@ impl IntoIterator for &TicketStore {
 }
 ```
 
-What should `type IntoIter` be set to?\
-Intuitively, it should be the type returned by `self.tickets.iter()`, i.e. the type returned by `Vec::iter()`.\
-If you check the standard library documentation, you'll find that `Vec::iter()` returns an `std::slice::Iter`.
-The definition of `Iter` is:
+Что нужно поставить в `type IntoIter`?  
+Интуитивно понятно: это должен быть тип, который возвращает `self.tickets.iter()`,  
+то есть тип, возвращаемый `Vec::iter()`.
+
+Если заглянуть в документацию стандартной библиотеки, видно, что `Vec::iter()` возвращает `std::slice::Iter`.  
+Определение `Iter` выглядит так:
 
 ```rust
-pub struct Iter<'a, T> { /* fields omitted */ }
+pub struct Iter<'a, T> { /* поля опущены */ }
 ```
 
-`'a` is a **lifetime parameter**.
+`'a` — это **параметр времени жизни**.
 
-## Lifetime parameters
+---
 
-Lifetimes are **labels** used by the Rust compiler to keep track of how long a reference (either mutable or
-immutable) is valid.\
-The lifetime of a reference is constrained by the scope of the value it refers to. Rust always makes sure, at compile-time,
-that references are not used after the value they refer to has been dropped, to avoid dangling pointers and use-after-free bugs.
+## Параметры времён жизни
 
-This should sound familiar: we've already seen these concepts in action when we discussed ownership and borrowing.
-Lifetimes are just a way to **name** how long a specific reference is valid.
+Lifetimes — это **метки**, которые компилятор Rust использует, чтобы отслеживать, как долго ссылка (mutable или immutable) остаётся валидной.
 
-Naming becomes important when you have multiple references and you need to clarify how they **relate to each other**.
-Let's look at the signature of `Vec::iter()`:
+Время жизни ссылки ограничено областью видимости значения, на которое она указывает.  
+Rust проверяет это на этапе компиляции, чтобы гарантировать: ссылка не будет использована после того, как значение, на которое она указывает, освобождено.  
+Таким образом язык предотвращает висячие указатели и ошибки use-after-free.
+
+Это должно казаться знакомым: мы уже видели эти идеи в действии, когда обсуждали владение и заимствование.  
+Lifetimes — это просто способ **явно назвать** время жизни ссылки.
+
+Явные имена особенно важны, когда в коде несколько ссылок, и нужно описать, как они **связаны друг с другом**.
+
+---
+
+## Подпись `Vec::iter()`
+
+Посмотрим на сигнатуру метода `Vec::iter()`:
 
 ```rust
 impl <T> Vec<T> {
-    // Slightly simplified
+    // Немного упрощено
     pub fn iter<'a>(&'a self) -> Iter<'a, T> {
         // [...]
     }
 }
 ```
 
-`Vec::iter()` is generic over a lifetime parameter, named `'a`.\
-`'a` is used to **tie together** the lifetime of the `Vec` and the lifetime of the `Iter` returned by `iter()`.
-In plain English: the `Iter` returned by `iter()` cannot outlive the `Vec` reference (`&self`) it was created from.
+Метод `iter()` обобщён по параметру времени жизни `'a`.  
+Этот параметр используется, чтобы **связать** время жизни ссылки на вектор (`&'a self`) и итератора `Iter<'a, T>`, возвращаемого из метода.
 
-This is important because `Vec::iter`, as we discussed, returns an iterator over **references** to the `Vec`'s elements.
-If the `Vec` is dropped, the references returned by the iterator would be invalid. Rust must make sure this doesn't happen,
-and lifetimes are the tool it uses to enforce this rule.
+Иными словами: итератор `Iter` не может пережить ссылку на `Vec`, из которой он был создан.
 
-## Lifetime elision
+Это важно, потому что `Vec::iter()` возвращает итератор по **ссылкам** на элементы `Vec`.  
+Если вектор будет уничтожен, ссылки в итераторе стали бы недействительными.  
+Rust гарантирует, что такого не произойдёт, и lifetimes — это инструмент, которым он этого добивается.
 
-Rust has a set of rules, called **lifetime elision rules**, that allow you to omit explicit lifetime annotations in many cases.
-For example, `Vec::iter`'s definition looks like this in `std`'s source code:
+---
+
+## Сокращение времён жизни (Lifetime elision)
+
+Rust имеет набор правил, называемых **правилами элиминации времён жизни** (*lifetime elision rules*).  
+Они позволяют в ряде случаев опускать явные параметры времени жизни.
+
+Например, в исходниках `std` определение `Vec::iter` выглядит так:
 
 ```rust
 impl <T> Vec<T> {
@@ -70,14 +85,14 @@ impl <T> Vec<T> {
 }
 ```
 
-No explicit lifetime parameter is present in the signature of `Vec::iter()`.
-Elision rules imply that the lifetime of the `Iter` returned by `iter()` is tied to the lifetime of the `&self` reference.
-You can think of `'_` as a **placeholder** for the lifetime of the `&self` reference.
+Здесь нет явного параметра времени жизни.  
+Правила элиминации означают, что время жизни `Iter` связано с временем жизни ссылки `&self`.
 
-See the [References](#references) section for a link to the official documentation on lifetime elision.\
-In most cases, you can rely on the compiler telling you when you need to add explicit lifetime annotations.
+`'_` можно понимать как **заполнитель**, обозначающий время жизни ссылки `&self`.
 
-## References
+---
+
+## Ссылки
 
 - [std::vec::Vec::iter](https://doc.rust-lang.org/std/vec/struct.Vec.html#method.iter)
 - [std::slice::Iter](https://doc.rust-lang.org/std/slice/struct.Iter.html)

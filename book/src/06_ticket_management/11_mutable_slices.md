@@ -1,30 +1,33 @@
-# Mutable slices
+# Изменяемые срезы (Mutable slices)
 
-Every time we've talked about slice types (like `str` and `[T]`), we've used their immutable borrow form (`&str` and `&[T]`).\
-But slices can also be mutable!
+До этого, говоря о срезах (`str`, `[T]`), мы использовали их в форме неизменяемого заимствования (`&str`, `&[T]`).  
+Но срезы могут быть и **изменяемыми**!
 
-Here's how you create a mutable slice:
+Создать изменяемый срез можно так:
 
 ```rust
 let mut numbers = vec![1, 2, 3];
 let slice: &mut [i32] = &mut numbers;
 ```
 
-You can then modify the elements in the slice:
+Теперь элементы в срезе можно изменять:
 
 ```rust
 slice[0] = 42;
 ```
 
-This will change the first element of the `Vec` to `42`.
+В этом случае первый элемент `Vec` изменится на `42`.
 
-## Limitations
+---
 
-When working with immutable borrows, the recommendation was clear: prefer slice references over references to
-the owned type (e.g. `&[T]` over `&Vec<T>`).\
-That's **not** the case with mutable borrows.
+## Ограничения
 
-Consider this scenario:
+Для неизменяемых заимствований рекомендация была очевидна: лучше использовать ссылки на срезы, чем на владеющий тип  
+(например, `&[T]` вместо `&Vec<T>`).
+
+Для изменяемых заимствований это **не всегда верно**.
+
+Рассмотрим пример:
 
 ```rust
 let mut numbers = Vec::with_capacity(2);
@@ -32,10 +35,10 @@ let mut slice: &mut [i32] = &mut numbers;
 slice.push(1);
 ```
 
-It won't compile!\
-`push` is a method on `Vec`, not on slices. This is the manifestation of a more general principle: Rust won't
-allow you to add or remove elements from a slice. You will only be able to modify/replace the elements that are
-already there.
+Это не скомпилируется!
 
-In this regard, a `&mut Vec` or a `&mut String` are strictly more powerful than a `&mut [T]` or a `&mut str`.\
-Choose the type that best fits based on the operations you need to perform.
+Причина: метод `push` определён у `Vec`, но не у срезов.  
+Rust не позволяет добавлять или удалять элементы из среза — можно только изменять или заменять уже существующие.
+
+В этом смысле `&mut Vec` или `&mut String` **строго более мощные**, чем `&mut [T]` или `&mut str`.  
+Выбирайте тип в зависимости от того, какие операции вам нужно поддерживать.
