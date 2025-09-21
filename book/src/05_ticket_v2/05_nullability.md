@@ -1,12 +1,14 @@
-# Nullability
+# Нулевые значения (Nullability)
 
-Our implementation of the `assigned` method is fairly blunt: panicking for to-do and done tickets is far from ideal.\
-We can do better using **Rust's `Option` type**.
+Наша реализация метода `assigned` довольно грубая: паника для заявок в статусе *ToDo* и *Done* — далеко не лучший вариант.  
+Мы можем сделать лучше, используя **тип `Option` в Rust**.
+
+---
 
 ## `Option`
 
-`Option` is a Rust type that represents **nullable values**.\
-It is an enum, defined in Rust's standard library:
+`Option` — это тип, представляющий **nullable-значения**.  
+Он определён в стандартной библиотеке Rust как перечисление:
 
 ```rust
 enum Option<T> {
@@ -15,33 +17,37 @@ enum Option<T> {
 }
 ```
 
-`Option` encodes the idea that a value might be present (`Some(T)`) or absent (`None`).\
-It also forces you to **explicitly handle both cases**. You'll get a compiler error if you are working with
-a nullable value and you forget to handle the `None` case.\
-This is a significant improvement over "implicit" nullability in other languages, where you can forget to check
-for `null` and thus trigger a runtime error.
+`Option` кодирует идею: значение может **быть** (`Some(T)`) или его может **не быть** (`None`).  
+При этом компилятор заставит явно обработать оба случая: если ты работаешь с `Option` и забудешь про `None`, получишь ошибку на этапе компиляции.
 
-## `Option`'s definition
+Это серьёзное улучшение по сравнению с «неявной» nullability в других языках, где легко забыть проверить `null` и получить ошибку во время выполнения.
 
-`Option`'s definition uses a Rust construct that you haven't seen before: **tuple-like variants**.
+---
 
-### Tuple-like variants
+## Определение `Option`
 
-`Option` has two variants: `Some(T)` and `None`.\
-`Some` is a **tuple-like variant**: it's a variant that holds **unnamed fields**.
+В определении `Option` используется конструкция, с которой мы ещё не сталкивались: **кортежеподобные варианты**.
 
-Tuple-like variants are often used when there is a single field to store, especially when we're looking at a
-"wrapper" type like `Option`.
+---
 
-### Tuple-like structs
+### Кортежеподобные варианты
 
-They're not specific to enums—you can define tuple-like structs too:
+У `Option` два варианта: `Some(T)` и `None`.  
+`Some` — это **tuple-like variant**, то есть вариант, содержащий **неименованные поля**.
+
+Такая форма часто используется, когда нужно хранить одно значение — особенно для «обёрток» вроде `Option`.
+
+---
+
+### Кортежеподобные структуры
+
+Это касается не только `enum`: можно объявлять кортежеподобные структуры:
 
 ```rust
 struct Point(i32, i32);
 ```
 
-You can then access the two fields of a `Point` instance using their positional index:
+Доступ к полям осуществляется по индексу:
 
 ```rust
 let point = Point(3, 4);
@@ -49,21 +55,23 @@ let x = point.0;
 let y = point.1;
 ```
 
-### Tuples
+---
 
-It's weird to say that something is tuple-like when we haven't seen tuples yet!\
-Tuples are another example of a primitive Rust type.
-They group together a fixed number of values with (potentially different) types:
+### Кортежи
+
+Странно говорить о «tuple-like», не упомянув сами **кортежи**.  
+Кортежи — это ещё один примитивный тип в Rust.  
+Они объединяют фиксированное количество значений (возможно разных типов):
 
 ```rust
-// Two values, same type
+// Два значения одного типа
 let first: (i32, i32) = (3, 4);
-// Three values, different types
+// Три значения разных типов
 let second: (i32, u32, u8) = (-42, 3, 8);
 ```
 
-The syntax is simple: you list the types of the values between parentheses, separated by commas.
-You can access the fields of a tuple using the dot notation and the field index:
+Синтаксис прост: типы перечисляются в круглых скобках через запятую.  
+К полям кортежа можно обращаться по индексу:
 
 ```rust
 assert_eq!(second.0, -42);
@@ -71,4 +79,4 @@ assert_eq!(second.1, 3);
 assert_eq!(second.2, 8);
 ```
 
-Tuples are a convenient way of grouping values together when you can't be bothered to define a dedicated struct type.
+Кортежи удобны, когда нужно сгруппировать значения, но не хочется ради этого определять отдельную структуру.

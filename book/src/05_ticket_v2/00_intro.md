@@ -1,15 +1,15 @@
-# Modelling A Ticket, pt. 2
+# Моделирование заявки (Ticket), ч. 2
 
-The `Ticket` struct we worked on in the previous chapters is a good start,
-but it still screams "I'm a beginner Rustacean!".
+Структура `Ticket`, с которой мы работали в предыдущих главах, — хороший старт,  
+но всё ещё выглядит по-новичковому.
 
-We'll use this chapter to refine our Rust domain modelling skills.
-We'll need to introduce a few more concepts along the way:
+В этой главе мы улучшим навыки моделирования предметной области в Rust.  
+Для этого нам понадобится ввести ещё несколько понятий:
 
-- `enum`s, one of Rust's most powerful features for data modeling
-- The `Option` type, to model nullable values
-- The `Result` type, to model recoverable errors
-- The `Debug` and `Display` traits, for printing
-- The `Error` trait, to mark error types
-- The `TryFrom` and `TryInto` traits, for fallible conversions
-- Rust's package system, explaining what's a library, what's a binary, how to use third-party crates
+- `enum` — одно из самых мощных средств Rust для моделирования данных
+- тип `Option` — для представления «nullable» значений
+- тип `Result` — для моделирования восстанавливаемых ошибок
+- трейты `Debug` и `Display` — для печати значений
+- трейт `Error` — для маркировки типов ошибок
+- трейты `TryFrom` и `TryInto` — для не безошибочных конверсий
+- система пакетов Rust: что такое библиотека, что такое бинарник, как подключать сторонние crates

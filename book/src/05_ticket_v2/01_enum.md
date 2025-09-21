@@ -1,40 +1,41 @@
-# Enumerations
+# Перечисления (Enumerations)
 
-Based on the validation logic you wrote [in a previous chapter](../03_ticket_v1/02_validation.md),
-there are only a few valid statuses for a ticket: `To-Do`, `InProgress` and `Done`.\
-This is not obvious if we look at the `status` field in the `Ticket` struct or at the type of the `status`
-parameter in the `new` method:
+Если вспомнить валидацию из [предыдущей главы](../03_ticket_v1/02_validation.md),  
+у заявки есть всего несколько допустимых статусов: `To-Do`, `InProgress` и `Done`.  
+Однако это никак не видно в коде: поле `status` в структуре `Ticket` и параметр `status` в методе `new`
+имеют тип `String`:
 
 ```rust
 #[derive(Debug, PartialEq)]
 pub struct Ticket {
-    title: String,
-    description: String,
-    status: String,
+title: String,
+description: String,
+status: String,
 }
 
 impl Ticket {
-    pub fn new(
-        title: String, 
-        description: String, 
-        status: String
-    ) -> Self {
-        // [...]
-    }
+pub fn new(
+title: String,
+description: String,
+status: String
+) -> Self {
+// [...]
+}
 }
 ```
 
-In both cases we're using `String` to represent the `status` field.
-`String` is a very general type—it doesn't immediately convey the information that the `status` field
-has a limited set of possible values. Even worse, the caller of `Ticket::new` will only find out **at runtime**
-if the status they provided is valid or not.
+В обоих случаях мы используем `String` для представления статуса.  
+`String` — слишком общий тип: он не отражает того факта, что поле `status` имеет строго ограниченный набор значений.  
+Хуже того: вызывающий метод `Ticket::new` узнает о неверном статусе только **во время выполнения**.
 
-We can do better than that with **enumerations**.
+Мы можем сделать лучше, используя **перечисления**.
+
+---
 
 ## `enum`
 
-An enumeration is a type that can have a fixed set of values, called **variants**.\
-In Rust, you define an enumeration using the `enum` keyword:
+Перечисление — это тип, который может принимать фиксированный набор значений, называемых **вариантами**.  
+В Rust перечисления объявляются с помощью ключевого слова `enum`:
 
 ```rust
 enum Status {
@@ -44,4 +45,5 @@ enum Status {
 }
 ```
 
-`enum`, just like `struct`, defines **a new Rust type**.
+`enum`, так же как и `struct`, определяет **новый тип** в Rust.
+

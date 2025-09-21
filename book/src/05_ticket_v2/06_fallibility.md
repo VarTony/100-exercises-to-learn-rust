@@ -1,26 +1,26 @@
-# Fallibility
+# Ошибки и их обработка (Fallibility)
 
-Let's revisit the `Ticket::new` function from the previous exercise:
+Вернёмся к функции `Ticket::new` из прошлого упражнения:
 
 ```rust
 impl Ticket {
-    pub fn new(
-        title: String, 
-        description: String, 
-        status: Status
-    ) -> Ticket {
-        if title.is_empty() {
-            panic!("Title cannot be empty");
-        }
-        if title.len() > 50 {
-            panic!("Title cannot be longer than 50 bytes");
-        }
-        if description.is_empty() {
-            panic!("Description cannot be empty");
-        }
-        if description.len() > 500 {
-            panic!("Description cannot be longer than 500 bytes");
-        }
+pub fn new(
+title: String,
+description: String,
+status: Status
+) -> Ticket {
+if title.is_empty() {
+panic!("Title cannot be empty");
+}
+if title.len() > 50 {
+panic!("Title cannot be longer than 50 bytes");
+}
+if description.is_empty() {
+panic!("Description cannot be empty");
+}
+if description.len() > 500 {
+panic!("Description cannot be longer than 500 bytes");
+}
 
         Ticket {
             title,
@@ -31,14 +31,16 @@ impl Ticket {
 }
 ```
 
-As soon as one of the checks fails, the function panics.
-This is not ideal, as it doesn't give the caller a chance to **handle the error**.
+Сейчас при нарушении условий функция вызывает `panic!`.  
+Это не идеально: у вызывающего нет возможности **обработать ошибку**.
 
-It's time to introduce the `Result` type, Rust's primary mechanism for error handling.
+Пора познакомиться с типом `Result` — основным механизмом обработки ошибок в Rust.
 
-## The `Result` type
+---
 
-The `Result` type is an enum defined in the standard library:
+## Тип `Result`
+
+`Result` — это перечисление из стандартной библиотеки:
 
 ```rust
 enum Result<T, E> {
@@ -47,42 +49,52 @@ enum Result<T, E> {
 }
 ```
 
-It has two variants:
+Оно имеет два варианта:
 
-- `Ok(T)`: represents a successful operation. It holds `T`, the output of the operation.
-- `Err(E)`: represents a failed operation. It holds `E`, the error that occurred.
+- `Ok(T)` — успешный результат, хранит `T` (значение результата).
+- `Err(E)` — неудача, хранит `E` (ошибку).
 
-Both `Ok` and `Err` are generic, allowing you to specify your own types for the success and error cases.
+Оба варианта дженериковые, поэтому можно задавать свои типы для успешного и неуспешного исхода.
 
-## No exceptions
+---
 
-Recoverable errors in Rust are **represented as values**.\
-They're just an instance of a type, being passed around and manipulated like any other value.
-This is a significant difference from other languages, such as Python or C#, where **exceptions** are used to signal errors.
+## Никаких исключений
 
-Exceptions create a separate control flow path that can be hard to reason about.\
-You don't know, just by looking at a function's signature, if it can throw an exception or not.
-You don't know, just by looking at a function's signature, **which** exception types it can throw.\
-You must either read the function's documentation or look at its implementation to find out.
+В Rust восстанавливаемые ошибки — это **значения**.  
+`Result` — обычный объект, который можно передавать и обрабатывать как угодно.
 
-Exception handling logic has very poor locality: the code that throws the exception is far removed from the code
-that catches it, and there's no direct link between the two.
+Это сильно отличается от Python или C#, где для ошибок используют **исключения**.
 
-## Fallibility is encoded in the type system
+Исключения создают отдельный путь выполнения, усложняющий логику:
 
-Rust, with `Result`, forces you to **encode fallibility in the function's signature**.\
-If a function can fail (and you want the caller to have a shot at handling the error), it must return a `Result`.
+- По сигнатуре функции нельзя понять, может ли она выбросить исключение.
+- Даже если да — неизвестно, **какие именно** исключения возможны.
+- Приходится лезть в документацию или читать исходный код.
+
+Кроме того, обработка исключений страдает от «плохой локальности»: место выброса и место обработки могут быть далеко друг от друга, и связи между ними нет.
+
+---
+
+## Ошибки отражаются в типах
+
+Rust с помощью `Result` заставляет **кодировать возможность ошибки в сигнатуре функции**.  
+Если функция может завершиться неудачно (и мы хотим дать вызывающему шанс обработать это), она должна возвращать `Result`.
 
 ```rust
-// Just by looking at the signature, you know that this function 
-// can fail. You can also inspect `ParseIntError` to see what 
-// kind of failures to expect.
+// Уже по сигнатуре видно, что функция может завершиться с ошибкой.
+// Можно изучить `ParseIntError`, чтобы понять, какие именно ошибки бывают.
 fn parse_int(s: &str) -> Result<i32, ParseIntError> {
     // ...
 }
 ```
 
-That's the big advantage of `Result`: it makes fallibility explicit.
+Главное преимущество `Result` в том, что он делает возможность ошибки явной.
 
-Keep in mind, though, that panics exist. They aren't tracked by the type system, just like exceptions in other languages.
-But they're meant for **unrecoverable errors** and should be used sparingly.
+---
+
+## А как же паники?
+
+Паники в Rust тоже существуют. Но, в отличие от `Result`, они **не отслеживаются системой типов** — как и исключения в других языках.
+
+Их предназначение — сигнализировать о **невосстанавливаемых ошибках**.  
+Использовать `panic!` нужно редко и только там, где действительно нет смысла продолжать работу программы.

@@ -1,19 +1,22 @@
-# Error enums
+# Перечисления для ошибок (Error enums)
 
-Your solution to the previous exercise may have felt awkward: matching on strings is not ideal!\
-A colleague might rework the error messages returned by `Ticket::new` (e.g. to improve readability) and,
-all of a sudden, your calling code would break.
+Твоё решение прошлого упражнения, скорее всего, выглядело немного неудобно:  
+сопоставление по строкам — далеко не лучший способ!  
+Коллега может изменить текст сообщений об ошибках в `Ticket::new` (например, ради читаемости),  
+и внезапно твой код перестанет работать.
 
-You already know the machinery required to fix this: enums!
+К счастью, у нас уже есть нужный инструмент для решения этой проблемы: **перечисления (enum)**.
 
-## Reacting to errors
+---
 
-When you want to allow the caller to behave differently based on the specific error that occurred, you can
-use an enum to represent the different error cases:
+## Реакция на ошибки
+
+Когда нужно позволить вызывающему коду по-разному реагировать на разные ошибки,  
+лучше всего описать их с помощью `enum`:
 
 ```rust
-// An error enum to represent the different error cases
-// that may occur when parsing a `u32` from a string.
+// Перечисление ошибок для разных случаев,
+// которые могут возникнуть при парсинге `u32` из строки.
 enum U32ParseError {
     NotANumber,
     TooLarge,
@@ -21,10 +24,11 @@ enum U32ParseError {
 }
 ```
 
-Using an error enum, you're encoding the different error cases in the type system—they become part of the
-signature of the fallible function.\
-This simplifies error handling for the caller, as they can use a `match` expression to react to the different
-error cases:
+Используя перечисление ошибок, мы **кодируем возможные ошибки в системе типов**.  
+Они становятся частью сигнатуры функции, которая может завершиться неудачно.
+
+Для вызывающего это сильно упрощает обработку: можно использовать `match`,  
+чтобы явно разрулить все варианты:
 
 ```rust
 match s.parse_u32() {
@@ -36,3 +40,8 @@ match s.parse_u32() {
     }
 }
 ```
+
+---
+
+Таким образом, перечисления позволяют сделать обработку ошибок в Rust надёжной,  
+явной и удобной для рефакторинга: изменение текста сообщений не ломает логику работы программы.

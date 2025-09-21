@@ -1,15 +1,17 @@
 # `thiserror`
 
-That was a bit of detour, wasn't it? But a necessary one!\
-Let's get back on track now: custom error types and `thiserror`.
+Это был небольшой крюк, правда? Но необходимый!  
+Давайте вернёмся к теме: пользовательские типы ошибок и `thiserror`.
 
-## Custom error types
+---
 
-We've seen how to implement the `Error` trait "manually" for a custom error type.\
-Imagine that you have to do this for most error types in your codebase. That's a lot of boilerplate, isn't it?
+## Пользовательские типы ошибок
 
-We can remove some of the boilerplate by using [`thiserror`](https://docs.rs/thiserror/latest/thiserror/),
-a Rust crate that provides a **procedural macro** to simplify the creation of custom error types.
+Мы уже видели, как вручную реализовать трейт `Error` для собственного типа ошибки.  
+Представьте, что вам нужно делать это для большинства ошибок в вашем проекте. Это приведёт к большому количеству шаблонного кода, не так ли?
+
+Часть этого шаблонного кода можно убрать с помощью [`thiserror`](https://docs.rs/thiserror/latest/thiserror/) —  
+это Rust-крейт, который предоставляет **процедурный макрос** для упрощения создания собственных типов ошибок.
 
 ```rust
 #[derive(thiserror::Error, Debug)]
@@ -21,21 +23,24 @@ enum TicketNewError {
 }
 ```
 
-## You can write your own macros
+---
 
-All the `derive` macros we've seen so far were provided by the Rust standard library.\
-`thiserror::Error` is the first example of a **third-party** `derive` macro.
+## Вы можете писать свои макросы
 
-`derive` macros are a subset of **procedural macros**, a way to generate Rust code at compile time.
-We won't get into the details of how to write a procedural macro in this course, but it's important
-to know that you can write your own!\
-A topic to approach in a more advanced Rust course.
+Все макросы `derive`, которые мы рассматривали до этого, предоставляются стандартной библиотекой Rust.  
+`thiserror::Error` — первый пример **стороннего** `derive`-макроса.
 
-## Custom syntax
+Макросы `derive` — это подмножество **процедурных макросов**, которые позволяют генерировать Rust-код во время компиляции.  
+Мы не будем углубляться в детали написания процедурных макросов в этом курсе, но важно понимать: вы можете создавать их сами!  
+Это тема для более продвинутого курса по Rust.
 
-Each procedural macro can define its own syntax, which is usually explained in the crate's documentation.
-In the case of `thiserror`, we have:
+---
 
-- `#[derive(thiserror::Error)]`: this is the syntax to derive the `Error` trait for a custom error type, helped by `thiserror`.
-- `#[error("{0}")]`: this is the syntax to define a `Display` implementation for each variant of the custom error type.
-  `{0}` is replaced by the zero-th field of the variant (`String`, in this case) when the error is displayed.
+## Пользовательский синтаксис
+
+Каждый процедурный макрос может определять свой собственный синтаксис, который обычно описан в документации к крейту.  
+В случае с `thiserror`:
+
+- `#[derive(thiserror::Error)]` — синтаксис для автоматической реализации трейта `Error` для пользовательского типа ошибки с помощью `thiserror`.
+- `#[error("{0}")]` — синтаксис для задания реализации `Display` для каждой вариации пользовательской ошибки.  
+  `{0}` будет заменён на значение первого поля варианта (в данном случае `String`), когда ошибка выводится.

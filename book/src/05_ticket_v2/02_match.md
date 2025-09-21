@@ -1,37 +1,41 @@
 # `match`
 
-You may be wondering—what can you actually **do** with an enum?\
-The most common operation is to **match** on it.
+Ты, наверное, задаёшься вопросом: а что вообще **делать** с `enum`?  
+Самая частая операция — это использование конструкции **`match`**.
 
 ```rust
 enum Status {
-    ToDo,
-    InProgress,
-    Done
+ToDo,
+InProgress,
+Done
 }
 
 impl Status {
-    fn is_done(&self) -> bool {
-        match self {
-            Status::Done => true,
-            // The `|` operator lets you match multiple patterns.
-            // It reads as "either `Status::ToDo` or `Status::InProgress`".
-            Status::InProgress | Status::ToDo => false
-        }
-    }
+fn is_done(&self) -> bool {
+match self {
+Status::Done => true,
+// Оператор `|` позволяет объединять несколько шаблонов.
+// Читается как «либо `Status::ToDo`, либо `Status::InProgress`».
+Status::InProgress | Status::ToDo => false
+}
+}
 }
 ```
 
-A `match` statement that lets you compare a Rust value against a series of **patterns**.\
-You can think of it as a type-level `if`. If `status` is a `Done` variant, execute the first block;
-if it's a `InProgress` or `ToDo` variant, execute the second block.
+`match` позволяет сравнить значение с набором **шаблонов**.  
+Можно думать о нём как о `if`, но на уровне типов.  
+Если статус — `Done`, выполняется первый блок;  
+если `InProgress` или `ToDo` — выполняется второй.
 
-## Exhaustiveness
+---
 
-There's one key detail here: `match` is **exhaustive**. You must handle all enum variants.\
-If you forget to handle a variant, Rust will stop you **at compile-time** with an error.
+## Полнота (Exhaustiveness)
 
-E.g. if we forget to handle the `ToDo` variant:
+Важная особенность: `match` всегда **полон**.  
+Ты обязан обработать все варианты перечисления.  
+Если какой-то вариант пропущен, Rust выдаст ошибку ещё **на этапе компиляции**.
+
+Например, если мы забудем обработать `ToDo`:
 
 ```rust
 match self {
@@ -40,7 +44,7 @@ match self {
 }
 ```
 
-the compiler will complain:
+Компилятор пожалуется:
 
 ```text
 error[E0004]: non-exhaustive patterns: `ToDo` not covered
@@ -50,15 +54,17 @@ error[E0004]: non-exhaustive patterns: `ToDo` not covered
   |     ^^^^^^^^^^^^ pattern `ToDo` not covered
 ```
 
-This is a big deal!\
-Codebases evolve over time—you might add a new status down the line, e.g. `Blocked`. The Rust compiler
-will emit an error for every single `match` statement that's missing logic for the new variant.
-That's why Rust developers often sing the praises of "compiler-driven refactoring"—the compiler tells you
-what to do next, you just have to fix what it reports.
+Это очень важно!  
+Код со временем развивается — может появиться новый статус, например `Blocked`.  
+Компилятор выдаст ошибку во всех местах, где `match` не учитывает новый вариант.
 
-## Catch-all
+Именно поэтому Rust-разработчики любят говорить о «рефакторинге, управляемом компилятором»: компилятор сам укажет, где нужно внести изменения, остаётся только исправить код.
 
-If you don't care about one or more variants, you can use the `_` pattern as a catch-all:
+---
+
+## Шаблон «на всё» (Catch-all)
+
+Если тебе не важны некоторые варианты, можно использовать шаблон `_`, который подходит под всё:
 
 ```rust
 match status {
@@ -67,12 +73,14 @@ match status {
 }
 ```
 
-The `_` pattern matches anything that wasn't matched by the previous patterns.
+Шаблон `_` сопоставляется с любым значением, которое не подошло под предыдущие шаблоны.
 
 <div class="warning">
-By using this catch-all pattern, you _won't_ get the benefits of compiler-driven refactoring.
-If you add a new enum variant, the compiler _won't_ tell you that you're not handling it.
 
-If you're keen on correctness, avoid using catch-alls. Leverage the compiler to re-examine all matching sites and determine how new enum variants should be handled.
+Используя `_`, ты **теряешь** преимущества «рефакторинга с подсказками компилятора».  
+Если добавить новый вариант в `enum`, компилятор **не сообщит**, что он не обрабатывается.
+
+Если тебе важна корректность, избегай catch-all шаблонов.  
+Лучше использовать подсказки компилятора и вручную пересмотреть все места, где используется `match`, чтобы решить, как обрабатывать новые варианты.
 
 </div>

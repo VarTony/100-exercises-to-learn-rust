@@ -1,9 +1,9 @@
 # `Error::source`
 
-There's one more thing we need to talk about to complete our coverage of the `Error` trait: the `source` method.
+Есть ещё одна деталь, которую нужно обсудить, чтобы завершить обзор трейта `Error`: метод `source`.
 
 ```rust
-// Full definition this time!
+// На этот раз полное определение!
 pub trait Error: Debug + Display {
     fn source(&self) -> Option<&(dyn Error + 'static)> {
         None
@@ -11,16 +11,18 @@ pub trait Error: Debug + Display {
 }
 ```
 
-The `source` method is a way to access the **error cause**, if any.\
-Errors are often chained, meaning that one error is the cause of another: you have a high-level error (e.g.
-cannot connect to the database) that is caused by a lower-level error (e.g. can't resolve the database hostname).
-The `source` method allows you to "walk" the full chain of errors, often used when capturing error context in logs.
+Метод `source` позволяет получить доступ к **причине ошибки**, если она есть.  
+Ошибки часто образуют цепочки: одна ошибка является причиной другой.  
+Например, высокоуровневая ошибка (не удалось подключиться к базе данных) может быть вызвана низкоуровневой (не удалось разрешить имя хоста базы).  
+Метод `source` позволяет «пройтись» по всей цепочке ошибок, что часто полезно при логировании и отладке.
 
-## Implementing `source`
+---
 
-The `Error` trait provides a default implementation that always returns `None` (i.e. no underlying cause). That's why
-you didn't have to care about `source` in the previous exercises.\
-You can override this default implementation to provide a cause for your error type.
+## Реализация `source`
+
+Трейт `Error` предоставляет реализацию метода `source` по умолчанию, которая всегда возвращает `None` (т.е. нет причины).  
+Именно поэтому вам не нужно было думать о `source` в предыдущих примерах.  
+Вы можете переопределить это поведение и указать причину для своего типа ошибки.
 
 ```rust
 use std::error::Error;
@@ -43,73 +45,79 @@ impl std::error::Error for DatabaseError {
 }
 ```
 
-In this example, `DatabaseError` wraps an `std::io::Error` as its source.
-We then override the `source` method to return this source when called.
+В этом примере `DatabaseError` оборачивает `std::io::Error` как источник.  
+Мы переопределяем метод `source`, чтобы вернуть этот источник при вызове.
+
+---
 
 ## `&(dyn Error + 'static)`
 
-What's this `&(dyn Error + 'static)` type?\
-Let's unpack it:
+Что означает тип `&(dyn Error + 'static)`? Давайте разберём:
 
-- `dyn Error` is a **trait object**. It's a way to refer to any type that implements the `Error` trait.
-- `'static` is a special **lifetime specifier**.
-  `'static` implies that the reference is valid for "as long as we need it", i.e. the entire program execution.
+- `dyn Error` — это **объект трейта**. Он позволяет ссылаться на любой тип, реализующий трейт `Error`.
+- `'static` — специальный **параметр времени жизни**.  
+  `'static` означает, что ссылка действительна «сколько нужно», то есть на протяжении всей программы.
 
-Combined: `&(dyn Error + 'static)` is a reference to a trait object that implements the `Error` trait
-and is valid for the entire program execution.
+Вместе: `&(dyn Error + 'static)` — это ссылка на объект трейта `Error`, действительная на всём протяжении работы программы.
 
-Don't worry too much about either of these concepts for now. We'll cover them in more detail in future chapters.
+Не стоит сейчас слишком переживать о деталях — эти концепции будут разбираться позже.
 
-## Implementing `source` using `thiserror`
+---
 
-`thiserror` provides three ways to automatically implement `source` for your error types:
+## Реализация `source` с помощью `thiserror`
 
-- A field named `source` will automatically be used as the source of the error.
+`thiserror` предоставляет три способа автоматически реализовать `source` для ваших типов ошибок:
+
+- Поле с именем `source` будет автоматически использовано как причина ошибки.
   ```rust
   use thiserror::Error;
 
   #[derive(Error, Debug)]
   pub enum MyError {
-      #[error("Failed to connect to the database")]
-      DatabaseError {
-          source: std::io::Error
-      }
+    #[error("Failed to connect to the database")]
+    DatabaseError {
+        source: std::io::Error
+    }
   }
   ```
-- A field annotated with the `#[source]` attribute will automatically be used as the source of the error.
+
+- Поле с атрибутом `#[source]` также будет использовано как причина ошибки.
   ```rust
   use thiserror::Error;
 
   #[derive(Error, Debug)]
   pub enum MyError {
-      #[error("Failed to connect to the database")]
-      DatabaseError {
-          #[source]
-          inner: std::io::Error
-      }
+    #[error("Failed to connect to the database")]
+    DatabaseError {
+        #[source]
+        inner: std::io::Error
+     }
   }
   ```
-- A field annotated with the `#[from]` attribute will automatically be used as the source of the error **and**
-  `thiserror` will automatically generate a `From` implementation to convert the annotated type into your error type.
+
+- Поле с атрибутом `#[from]` будет использовано как причина ошибки **и**  
+  `thiserror` автоматически сгенерирует реализацию `From` для преобразования указанного типа в ваш тип ошибки.
   ```rust
   use thiserror::Error;
 
   #[derive(Error, Debug)]
   pub enum MyError {
-      #[error("Failed to connect to the database")]
-      DatabaseError {
-          #[from]
-          inner: std::io::Error
-      }
+    #[error("Failed to connect to the database")]
+    DatabaseError {
+        #[from]
+        inner: std::io::Error
+    }
   }
   ```
 
-## The `?` operator
+---
 
-The `?` operator is a shorthand for propagating errors.\
-When used in a function that returns a `Result`, it will return early with an error if the `Result` is `Err`.
+## Оператор `?`
 
-For example:
+Оператор `?` — это сокращение для проброса ошибок.  
+Когда он используется в функции, возвращающей `Result`, выполнение завершается с ошибкой сразу, если `Result` содержит `Err`.
+
+Пример:
 
 ```rust
 use std::fs::File;
@@ -122,7 +130,7 @@ fn read_file() -> Result<String, std::io::Error> {
 }
 ```
 
-is equivalent to:
+Эквивалентно:
 
 ```rust
 use std::fs::File;
@@ -138,13 +146,12 @@ fn read_file() -> Result<String, std::io::Error> {
     match file.read_to_string(&mut contents) {
         Ok(_) => (),
         Err(e) => {
-            return Err(e);
+        return Err(e);
         }
     }
     Ok(contents)
-}
+    }
 ```
 
-You can use the `?` operator to shorten your error handling code significantly.\
-In particular, the `?` operator will automatically convert the error type of the fallible operation into the error type
-of the function, if a conversion is possible (i.e. if there is a suitable `From` implementation)
+Использование оператора `?` позволяет значительно сократить код обработки ошибок.  
+В частности, `?` автоматически преобразует тип ошибки операции в тип ошибки функции, если существует подходящая реализация `From`.

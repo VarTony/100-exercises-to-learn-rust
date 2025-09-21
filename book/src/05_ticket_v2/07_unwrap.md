@@ -1,40 +1,59 @@
-# Unwrapping
+# Извлечение значения (Unwrapping)
 
-`Ticket::new` now returns a `Result` instead of panicking on invalid inputs.\
-What does this mean for the caller?
+Теперь `Ticket::new` возвращает `Result` вместо паники при неверных входных данных.  
+Что это значит для вызывающего кода?
 
-## Failures can't be (implicitly) ignored
+---
 
-Unlike exceptions, Rust's `Result` forces you to **handle errors at the call site**.\
-If you call a function that returns a `Result`, Rust won't allow you to implicitly ignore the error case.
+## Ошибки нельзя проигнорировать (неявно)
+
+В отличие от исключений, `Result` в Rust заставляет **обрабатывать ошибки в месте вызова**.  
+Если вызвать функцию, которая возвращает `Result`, Rust не позволит просто так проигнорировать вариант `Err`.
 
 ```rust
 fn parse_int(s: &str) -> Result<i32, ParseIntError> {
-    // ...
+// ...
 }
 
-// This won't compile: we're not handling the error case.
-// We must either use `match` or one of the combinators provided by 
-// `Result` to "unwrap" the success value or handle the error.
+// Этот код не скомпилируется: вариант ошибки не обработан.
+// Нужно использовать `match` или один из комбинаторов `Result`,
+// чтобы "распаковать" значение или явно обработать ошибку.
 let number = parse_int("42") + 2;
 ```
 
-## You got a `Result`. Now what?
+---
 
-When you call a function that returns a `Result`, you have two key options:
+## У тебя есть `Result`. Что дальше?
 
-- Panic if the operation failed.
-  This is done using either the `unwrap` or `expect` methods.
-  ```rust
-  // Panics if `parse_int` returns an `Err`.
-  let number = parse_int("42").unwrap();
-  // `expect` lets you specify a custom panic message.
-  let number = parse_int("42").expect("Failed to parse integer");
-  ```
-- Destructure the `Result` using a `match` expression to deal with the error case explicitly.
-  ```rust
-  match parse_int("42") {
-      Ok(number) => println!("Parsed number: {}", number),
-      Err(err) => eprintln!("Error: {}", err),
-  }
-  ```
+Когда вызываешь функцию, возвращающую `Result`, есть два основных варианта действий:
+
+### 1. Паниковать при ошибке
+
+Для этого используют методы `unwrap` или `expect`.
+
+```rust
+// Вызовет панику, если `parse_int` вернёт `Err`.
+let number = parse_int("42").unwrap();
+
+// `expect` позволяет указать своё сообщение для паники.
+let number = parse_int("42").expect("Failed to parse integer");
+```
+
+---
+
+### 2. Явно разобрать `Result`
+
+С помощью выражения `match` можно обработать как успешный, так и ошибочный результат:
+
+```rust
+match parse_int("42") {
+    Ok(number) => println!("Parsed number: {}", number),
+    Err(err) => eprintln!("Error: {}", err),
+}
+```
+
+---
+
+Таким образом, `Result` делает обработку ошибок в Rust явной и обязательной:  
+либо ты сам решаешь, как работать с ошибкой, либо явно соглашаешься на панику.
+

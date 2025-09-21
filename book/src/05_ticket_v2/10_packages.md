@@ -1,48 +1,55 @@
-# Libraries and binaries
+# Библиотеки и бинарники
 
-It took a bit of code to implement the `Error` trait for `TicketNewError`, didn't it?\
-A manual `Display` implementation, plus an `Error` impl block.
+Чтобы реализовать трейт `Error` для `TicketNewError`, пришлось написать немало кода, верно?  
+Ручная реализация `Display`, плюс отдельный блок `impl Error`.
 
-We can remove some of the boilerplate by using [`thiserror`](https://docs.rs/thiserror/latest/thiserror/),
-a Rust crate that provides a **procedural macro** to simplify the creation of custom error types.\
-But we're getting ahead of ourselves: `thiserror` is a third-party crate, it'd be our first dependency!
+Часть этой шаблонной работы можно убрать с помощью [`thiserror`](https://docs.rs/thiserror/latest/thiserror/) —  
+это сторонний крейт, предоставляющий **процедурный макрос** для упрощённого создания пользовательских типов ошибок.
 
-Let's take a step back to talk about Rust's packaging system before we dive into dependencies.
+Но не будем забегать вперёд: `thiserror` — это зависимость, а значит пора поговорить о системе пакетов в Rust.
 
-## What is a package?
+---
 
-A Rust package is defined by the `[package]` section in a `Cargo.toml` file, also known as its **manifest**.
-Within `[package]` you can set the package's metadata, such as its name and version.
+## Что такое пакет?
 
-Go check the `Cargo.toml` file in the directory of this section's exercise!
+Пакет в Rust определяется секцией `[package]` в файле `Cargo.toml`, также называемом **манифестом**.  
+В блоке `[package]` указываются метаданные пакета: имя, версия и прочее.
 
-## What is a crate?
+Загляни в `Cargo.toml` в директории упражнения, чтобы увидеть это на практике!
 
-Inside a package, you can have one or more **crates**, also known as **targets**.\
-The two most common crate types are **binary crates** and **library crates**.
+---
 
-### Binaries
+## Что такое крейт?
 
-A binary is a program that can be compiled to an **executable file**.\
-It must include a function named `main`—the program's entry point. `main` is invoked when the program is executed.
+Внутри пакета может быть один или несколько **крейтов** (их ещё называют **targets**).  
+Чаще всего встречаются два вида:
 
-### Libraries
+### Бинарные крейты
 
-Libraries, on the other hand, are not executable on their own. You can't _run_ a library,
-but you can _import its code_ from another package that depends on it.\
-A library groups together code (i.e. functions, types, etc.) that can be leveraged by other packages as a **dependency**.
+Бинарный крейт — это программа, которая компилируется в **исполняемый файл**.  
+Он обязательно должен содержать функцию `main` — точку входа программы.  
+Эта функция вызывается при запуске.
 
-All the exercises you've solved so far have been structured as libraries, with a test suite attached to them.
+### Библиотечные крейты
 
-### Conventions
+Библиотеки сами по себе не исполняются. Их нельзя «запустить»,  
+но можно **импортировать их код** из другого пакета.
 
-There are some conventions around Rust packages that you need to keep in mind:
+Библиотека группирует код (функции, типы и т. д.), который может использоваться как **зависимость** в других проектах.
 
-- The package's source code is usually located in the `src` directory.
-- If there's a `src/lib.rs` file, `cargo` will infer that the package contains a library crate.
-- If there's a `src/main.rs` file, `cargo` will infer that the package contains a binary crate.
+Все упражнения, что мы разбирали до сих пор, оформлены как библиотеки с прикреплённым тестовым набором.
 
-You can override these defaults by explicitly declaring your targets in the `Cargo.toml` file—see
-[`cargo`'s documentation](https://doc.rust-lang.org/cargo/reference/cargo-targets.html#cargo-targets) for more details.
+---
 
-Keep in mind that while a package can contain multiple crates, it can only contain one library crate.
+## Конвенции
+
+Есть несколько соглашений, которых принято придерживаться в Rust:
+
+- Исходный код пакета обычно хранится в папке `src`.
+- Если есть файл `src/lib.rs`, `cargo` считает, что пакет содержит библиотеку.
+- Если есть файл `src/main.rs`, `cargo` считает, что пакет содержит бинарник.
+
+Эти значения по умолчанию можно переопределить, явно объявив цели в `Cargo.toml`.  
+Подробнее см. в [документации `cargo`](https://doc.rust-lang.org/cargo/reference/cargo-targets.html#cargo-targets).
+
+> ⚡ Важно: пакет может содержать несколько бинарных крейтов, но только **одну** библиотеку.

@@ -1,15 +1,17 @@
-# `TryFrom` and `TryInto`
+# `TryFrom` и `TryInto`
 
-In the previous chapter we looked at the [`From` and `Into` traits](../04_traits/09_from.md),
-Rust's idiomatic interfaces for **infallible** type conversions.\
-But what if the conversion is not guaranteed to succeed?
+В предыдущей главе мы рассмотрели трейты [`From` и `Into`](../04_traits/09_from.md) —  
+идиоматичные интерфейсы Rust для **безошибочных** преобразований типов.  
+Но что, если преобразование не гарантированно успешно?
 
-We now know enough about errors to discuss the **fallible** counterparts of `From` and `Into`:
-`TryFrom` and `TryInto`.
+Теперь, зная достаточно об ошибках, мы можем обсудить **потенциально ошибочные** аналоги `From` и `Into`:  
+`TryFrom` и `TryInto`.
 
-## `TryFrom` and `TryInto`
+---
 
-Both `TryFrom` and `TryInto` are defined in the `std::convert` module, just like `From` and `Into`.
+## `TryFrom` и `TryInto`
+
+Оба трейта — `TryFrom` и `TryInto` — определены в модуле `std::convert`, так же как и `From`/`Into`.
 
 ```rust
 pub trait TryFrom<T>: Sized {
@@ -23,18 +25,21 @@ pub trait TryInto<T>: Sized {
 }
 ```
 
-The main difference between `From`/`Into` and `TryFrom`/`TryInto` is that the latter return a `Result` type.\
-This allows the conversion to fail, returning an error instead of panicking.
+Главное отличие `From`/`Into` от `TryFrom`/`TryInto` в том, что последние возвращают тип `Result`.  
+Это позволяет преобразованию завершиться неудачей и вернуть ошибку вместо паники.
+
+---
 
 ## `Self::Error`
 
-Both `TryFrom` and `TryInto` have an associated `Error` type.
-This allows each implementation to specify its own error type, ideally the most appropriate for the conversion
-being attempted.
+И `TryFrom`, и `TryInto` имеют ассоциированный тип `Error`.  
+Это позволяет каждой реализации определять собственный тип ошибки — максимально подходящий для конкретного преобразования.
 
-`Self::Error` is a way to refer to the `Error` associated type defined in the trait itself.
+`Self::Error` — это способ сослаться на ассоциированный тип `Error`, объявленный в самом трейте.
 
-## Duality
+---
 
-Just like `From` and `Into`, `TryFrom` and `TryInto` are dual traits.\
-If you implement `TryFrom` for a type, you get `TryInto` for free.
+## Дуальность
+
+Точно так же, как `From` и `Into`, трейты `TryFrom` и `TryInto` образуют дуальную пару.  
+Если вы реализуете `TryFrom` для типа, то `TryInto` будет доступен автоматически.

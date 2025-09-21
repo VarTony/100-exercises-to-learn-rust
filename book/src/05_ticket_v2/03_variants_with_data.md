@@ -1,4 +1,4 @@
-# Variants can hold data
+# Варианты могут хранить данные
 
 ```rust
 enum Status {
@@ -8,18 +8,20 @@ enum Status {
 }
 ```
 
-Our `Status` enum is what's usually called a **C-style enum**.\
-Each variant is a simple label, a bit like a named constant. You can find this kind of enum in many programming
-languages, like C, C++, Java, C#, Python, etc.
+Наш `Status` — это так называемый **C-style enum**.  
+Каждый вариант — это простая метка, что-то вроде именованной константы.  
+Такие перечисления есть во многих языках: C, C++, Java, C#, Python и др.
 
-Rust enums can go further though. We can **attach data to each variant**.
+Но в Rust перечисления могут гораздо больше: к каждому варианту можно **прикрепить данные**.
 
-## Variants
+---
 
-Let's say that we want to store the name of the person who's currently working on a ticket.\
-We would only have this information if the ticket is in progress. It wouldn't be there for a to-do ticket or
-a done ticket.
-We can model this by attaching a `String` field to the `InProgress` variant:
+## Варианты с данными
+
+Представим, что мы хотим хранить имя человека, который сейчас работает над задачей.  
+Эта информация есть только у заявки «в работе». Для `ToDo` и `Done` она не нужна.
+
+Мы можем смоделировать это, добавив поле `String` к варианту `InProgress`:
 
 ```rust
 enum Status {
@@ -31,21 +33,23 @@ enum Status {
 }
 ```
 
-`InProgress` is now a **struct-like variant**.\
-The syntax mirrors, in fact, the one we used to define a struct—it's just "inlined" inside the enum, as a variant.
+Теперь `InProgress` — это **структуроподобный вариант** (*struct-like variant*).  
+Синтаксис такой же, как при объявлении структуры, только «встроен» внутрь `enum`.
 
-## Accessing variant data
+---
 
-If we try to access `assigned_to` on a `Status` instance,
+## Доступ к данным варианта
+
+Если попробовать обратиться к `assigned_to` напрямую:
 
 ```rust
 let status: Status = /* */;
 
-// This won't compile
+// Этот код не скомпилируется
 println!("Assigned to: {}", status.assigned_to);
 ```
 
-the compiler will stop us:
+Компилятор остановит нас:
 
 ```text
 error[E0609]: no field `assigned_to` on type `Status`
@@ -55,8 +59,10 @@ error[E0609]: no field `assigned_to` on type `Status`
   |                                        ^^^^^^^^^^^ unknown field
 ```
 
-`assigned_to` is **variant-specific**, it's not available on all `Status` instances.\
-To access `assigned_to`, we need to use **pattern matching**:
+Поле `assigned_to` специфично для варианта `InProgress`.  
+Оно не существует у всех экземпляров `Status`.
+
+Чтобы получить доступ к данным, нужно использовать **сопоставление с образцом** (`match`):
 
 ```rust
 match status {
@@ -69,12 +75,14 @@ match status {
 }
 ```
 
-## Bindings
+---
 
-In the match pattern `Status::InProgress { assigned_to }`, `assigned_to` is a **binding**.\
-We're **destructuring** the `Status::InProgress` variant and binding the `assigned_to` field to
-a new variable, also named `assigned_to`.\
-If we wanted, we could bind the field to a different variable name:
+## Привязки (Bindings)
+
+В шаблоне `Status::InProgress { assigned_to }` идентификатор `assigned_to` — это **привязка**.  
+Мы **деструктурируем** вариант `Status::InProgress` и связываем его поле с новой переменной того же имени.
+
+При желании можно дать переменной другое имя:
 
 ```rust
 match status {
@@ -86,3 +94,7 @@ match status {
     }
 }
 ```
+
+Таким образом, в Rust `enum` — это не просто набор меток, а мощный инструмент моделирования данных,  
+позволяющий хранить разные типы информации прямо в вариантах.
+

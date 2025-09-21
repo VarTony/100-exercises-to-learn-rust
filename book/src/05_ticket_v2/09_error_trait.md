@@ -1,52 +1,64 @@
-# Error trait
+# Трейт `Error`
 
-## Error reporting
+---
 
-In the previous exercise you had to destructure the `TitleError` variant to extract the error message and
-pass it to the `panic!` macro.\
-This is a (rudimentary) example of **error reporting**: transforming an error type into a representation that can be
-shown to a user, a service operator, or a developer.
+## Сообщение об ошибке (Error reporting)
 
-It's not practical for each Rust developer to come up with their own error reporting strategy: it'd be a waste of time
-and it wouldn't compose well across projects.
-That's why Rust provides the `std::error::Error` trait.
+В предыдущем упражнении приходилось деструктурировать вариант `TitleError`,  
+чтобы достать сообщение об ошибке и передать его в макрос `panic!`.
 
-## The `Error` trait
+Это примитивный пример **репортинга ошибок**: преобразования типа ошибки в форму,  
+которую можно показать пользователю, оператору сервиса или разработчику.
 
-There are no constraints on the type of the `Err` variant in a `Result`, but it's a good practice to use a type
-that implements the `Error` trait.
-`Error` is the cornerstone of Rust's error handling story:
+Очевидно, что каждому Rust-разработчику придумывать свою стратегию вывода ошибок неэффективно:  
+это пустая трата времени и плохо сочетается между проектами.
+
+Поэтому в Rust есть трейт `std::error::Error`.
+
+---
+
+## Трейт `Error`
+
+Формально тип `Err` в `Result` может быть любым.  
+Но хорошей практикой считается использование типа, который реализует `Error`.
+
+`Error` — это фундамент обработки ошибок в Rust:
 
 ```rust
-// Slightly simplified definition of the `Error` trait
+// Упрощённое определение трейта `Error`
 pub trait Error: Debug + Display {}
 ```
 
-You might recall the `:` syntax from [the `From` trait](../04_traits/09_from.md#supertrait--subtrait)—it's used to specify **supertraits**.
-For `Error`, there are two supertraits: `Debug` and `Display`. If a type wants to implement `Error`, it must also
-implement `Debug` and `Display`.
+Здесь используется знакомый нам синтаксис `:` для указания **супертрейтов**.  
+У `Error` их два: `Debug` и `Display`.  
+Чтобы реализовать `Error`, тип должен также реализовать оба этих трейта.
 
-## `Display` and `Debug`
+---
 
-We've already encountered the `Debug` trait in [a previous exercise](../04_traits/04_derive.md)—it's the trait used by
-`assert_eq!` to display the values of the variables it's comparing when the assertion fails.
+## `Display` и `Debug`
 
-From a "mechanical" perspective, `Display` and `Debug` are identical—they encode how a type should be converted
-into a string-like representation:
+С `Debug` мы уже сталкивались [в одном из прошлых упражнений](../04_traits/04_derive.md).  
+Именно он используется макросом `assert_eq!`, чтобы выводить значения переменных при провале проверки.
+
+С точки зрения механики `Display` и `Debug` идентичны:  
+оба описывают, как преобразовать тип в строковое представление.
 
 ```rust
 // `Debug`
 pub trait Debug {
-    fn fmt(&self, f: &mut Formatter<'_>) -> Result<(), Error>;
+fn fmt(&self, f: &mut Formatter<'_>) -> Result<(), Error>;
 }
 
 // `Display`
 pub trait Display {
-    fn fmt(&self, f: &mut Formatter<'_>) -> Result<(), Error>;
+fn fmt(&self, f: &mut Formatter<'_>) -> Result<(), Error>;
 }
 ```
 
-The difference is in their _purpose_: `Display` returns a representation that's meant for "end-users",
-while `Debug` provides a low-level representation that's more suitable to developers and service operators.\
-That's why `Debug` can be automatically implemented using the `#[derive(Debug)]` attribute, while `Display`
-**requires** a manual implementation.
+Разница — в **назначении**:
+
+- `Display` — человекочитаемое представление для **пользователей**.
+- `Debug` — низкоуровневое, детализированное представление для **разработчиков** и операторов.
+
+Именно поэтому `Debug` можно сгенерировать автоматически через `#[derive(Debug)]`,  
+а `Display` всегда требует **ручной реализации**.

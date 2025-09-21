@@ -1,13 +1,17 @@
-# Case-by-case behavior
+# Поведение в разных случаях
 
-`overflow-checks` is a blunt tool: it's a global setting that affects the whole program.\
-It often happens that you want to handle integer overflows differently depending on the context: sometimes
-wrapping is the right choice, other times panicking is preferable.
+Флаг `overflow-checks` — это грубый инструмент: он задаёт глобальное поведение для всей программы.  
+Но часто бывает, что в разных местах хочется по-разному обрабатывать переполнение чисел:  
+иногда правильнее использовать «зацикливание» (wrapping), а в других случаях — лучше вызвать панику.
 
-## `wrapping_` methods
+---
 
-You can opt into wrapping arithmetic on a per-operation basis by using the `wrapping_` methods[^method].\
-For example, you can use `wrapping_add` to add two integers with wrapping:
+## Методы `wrapping_`
+
+Можно явно включить арифметику с зацикливанием для каждой отдельной операции,  
+используя методы с префиксом `wrapping_`.
+
+Например, метод `wrapping_add` складывает два числа с зацикливанием:
 
 ```rust
 let x = 255u8;
